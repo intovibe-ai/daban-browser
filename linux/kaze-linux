@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "$(id -u)" = 0 ]; then
-    echo "Launch Kaze from your desktop as a regular user." >&2
+    echo "Launch Daban Browser from your desktop as a regular user." >&2
     exit 1
 fi
 export KAZE_USER_DATA="${KAZE_USER_DATA:-${XDG_CONFIG_HOME:-$HOME/.config}/kaze-linux}"

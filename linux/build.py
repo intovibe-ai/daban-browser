@@ -15,7 +15,7 @@ from patch_dialogs import patch_dialogs
 
 HERE = Path(__file__).resolve().parent
 KAZE = "0.45.0"
-VERSION = f"{KAZE}-5"
+VERSION = f"{KAZE}-6"
 ELECTRON = "45.6.0"
 KAZE_ZIP = f"Kaze-{KAZE}-mac.zip"
 ELECTRON_ZIP = f"electron-v{ELECTRON}-linux-x64.zip"
@@ -114,10 +114,10 @@ Version: {VERSION}
 Architecture: amd64
 Section: web
 Priority: optional
-Maintainer: Kaze Linux contributors <noreply@users.noreply.github.com>
+Maintainer: Intovibe <noreply@intovibe.ai>
 Depends: libasound2t64, libatk-bridge2.0-0t64, libatspi2.0-0t64, libc6, libcairo2, libcups2t64, libdbus-1-3, libdrm2, libgbm1, libgtk-3-0t64, libnotify4, libnss3, libsecret-1-0, libxss1, libxtst6, libxkbcommon0, libxrandr2, xdg-utils
-Description: Experimental local Linux launcher for Kaze {KAZE}
- Uses the upstream Kaze application archive with Electron {ELECTRON}.
+Description: Daban Browser for Ubuntu 24.04
+ Intovibe Daban desktop browser runtime powered by Electron {ELECTRON}.
 """)
     # Package directories must be traversable even with a private build umask.
     for path in [root, *root.rglob("*")]:

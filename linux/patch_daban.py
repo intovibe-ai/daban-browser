@@ -246,6 +246,22 @@ def build_dual_logos() -> tuple[str, str]:
     return zh, icon
 
 
+def patch_package_json(source: str) -> str:
+    pkg = json.loads(source)
+    pkg["productName"] = "Daban"
+    pkg["author"] = "Daban"
+    pkg["description"] = "Daban Browser by Intovibe"
+    return json.dumps(pkg, ensure_ascii=False, indent=2) + "\n"
+
+
+def rebrand_kaze_to_daban(source: str) -> str:
+    """Replace user-visible Kaze/KAZE brand strings with Daban while preserving internal lowercase/IPC contracts."""
+    source = source.replace("jackwener/Kaze", "intovibe-ai/Kaze")
+    source = source.replace('${first ? stamp : ""}KAZE: ', '${first ? stamp : ""}DABAN: ')
+    source = re.sub(r"\bKaze\b(?!\.(?:exe|app)\b)", "Daban", source)
+    return source
+
+
 def patch_main_index(source: str) -> str:
     source = replace_once(
         source,
@@ -312,16 +328,24 @@ def patch_main_index(source: str) -> str:
         "\tasync setupLeft() {\n\t\treturn [];",
         "main skip setupLeft checklist",
     )
+    source = rebrand_kaze_to_daban(source)
+    source = replace_once(
+        source,
+        "const ua = [APP_NAME, LEGACY_APP_NAME].reduce(",
+        'const ua = [APP_NAME, "Kaze", "kaze", LEGACY_APP_NAME].reduce(',
+        "main strip Daban/Kaze/Kite from User-Agent",
+    )
     return source
 
 
 def patch_user_agent_chunk(source: str) -> str:
-    return replace_once(
+    source = replace_once(
         source,
         'var DEFAULT_LAYOUT = {\n\ttabSidebarWidth: 248,\n\ttabLayout: "side",\n\tsidebarHidden: false,\n\tagentPanelWidth: 380,\n\tagentPanelOpen: true,',
         'var DEFAULT_LAYOUT = {\n\ttabSidebarWidth: 248,\n\ttabLayout: "side",\n\tsidebarHidden: false,\n\tagentPanelWidth: 380,\n\tagentPanelOpen: false,',
         "user-agent DEFAULT_LAYOUT.agentPanelOpen",
     )
+    return rebrand_kaze_to_daban(source)
 
 
 def patch_agent_pinwheel_js(source: str, icon_dual_svg: str) -> str:
@@ -353,7 +377,8 @@ def patch_agent_pinwheel_js(source: str, icon_dual_svg: str) -> str:
         f'className:Q(`block [&_svg]:size-full`,e===`working`&&`animate-pulse`,e===`rest`&&`opacity-60`,t),'
         f'dangerouslySetInnerHTML:{{__html:{icon_js_literal}}}}})}}'
     )
-    return replace_once(source, old_k0, new_k0, "renderer small brand mark k0")
+    source = replace_once(source, old_k0, new_k0, "renderer small brand mark k0")
+    return rebrand_kaze_to_daban(source)
 
 
 def build_pinwheel_js(zh_dual_svg: str) -> str:
@@ -517,7 +542,18 @@ def patch_daban(asar_path: Path) -> None:
             return archive.read(int(e["size"])).decode("utf-8")
 
         replacements: dict[str, bytes] = {
+            "package.json": patch_package_json(read_text("package.json")).encode("utf-8"),
             "out/main/index.js": patch_main_index(read_text("out/main/index.js")).encode("utf-8"),
+            "out/main/agent.js": rebrand_kaze_to_daban(read_text("out/main/agent.js")).encode("utf-8"),
+            "out/main/chunks/agent-clients-C5-AN1Z_.js": rebrand_kaze_to_daban(
+                read_text("out/main/chunks/agent-clients-C5-AN1Z_.js")
+            ).encode("utf-8"),
+            "out/main/chunks/mcp-config-MMm3V1yX.js": rebrand_kaze_to_daban(
+                read_text("out/main/chunks/mcp-config-MMm3V1yX.js")
+            ).encode("utf-8"),
+            "out/main/chunks/snapshot-CwiBd8oL.js": rebrand_kaze_to_daban(
+                read_text("out/main/chunks/snapshot-CwiBd8oL.js")
+            ).encode("utf-8"),
             "out/main/chunks/user-agent-CvJQqf1g.js": patch_user_agent_chunk(
                 read_text("out/main/chunks/user-agent-CvJQqf1g.js")
             ).encode("utf-8"),
@@ -526,6 +562,12 @@ def patch_daban(asar_path: Path) -> None:
             ).encode("utf-8"),
             "out/renderer/assets/agent-pinwheel-CeBnaBtC.js": patch_agent_pinwheel_js(
                 read_text("out/renderer/assets/agent-pinwheel-CeBnaBtC.js"), icon_dual_svg
+            ).encode("utf-8"),
+            "out/renderer/assets/pages-7iBmDcWO.js": rebrand_kaze_to_daban(
+                read_text("out/renderer/assets/pages-7iBmDcWO.js")
+            ).encode("utf-8"),
+            "out/renderer/assets/translate-Dcl_IjqJ.js": rebrand_kaze_to_daban(
+                read_text("out/renderer/assets/translate-Dcl_IjqJ.js")
             ).encode("utf-8"),
             "out/renderer/assets/pinwheel-D2I1t9uD.js": build_pinwheel_js(zh_dual_svg).encode("utf-8"),
             "out/renderer/assets/newtab-CzDB6pNs.js": patch_newtab_js(
