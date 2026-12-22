@@ -1,9 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=Kaze (Linux preview)
-Name[zh_CN]=Kaze（Linux 预览版）
+Name=搭班浏览器 (Kaze)
+Name[zh_CN]=搭班浏览器 (Kaze)
+Comment=Browse the web with Daban Browser (Kaze)
+Comment[zh_CN]=使用搭班浏览器 (Kaze) 浏览网页与人机协作
 Exec=/usr/bin/kaze-linux %U
 TryExec=/usr/bin/kaze-linux
 Icon=kaze-linux
 Categories=Network;WebBrowser;
 Terminal=false
+StartupNotify=true
+StartupWMClass=kaze

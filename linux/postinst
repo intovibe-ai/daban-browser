@@ -1,5 +1,16 @@
 #!/bin/sh
 set -eu
-if [ "$1" = configure ] && command -v aa-enabled >/dev/null && aa-enabled -q; then
-    apparmor_parser -r /etc/apparmor.d/kaze-linux
+if [ "$1" = configure ]; then
+    if command -v aa-enabled >/dev/null && aa-enabled -q; then
+        apparmor_parser -r /etc/apparmor.d/kaze-linux
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -d /usr/share/icons/hicolor ]; then
+        gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+    fi
+    if command -v python3 >/dev/null 2>&1 && [ -f /opt/kaze-linux/pin-dock.py ]; then
+        python3 /opt/kaze-linux/pin-dock.py --action pin || true
+    fi
+    if command -v python3 >/dev/null 2>&1 && [ -f /opt/kaze-linux/setup-desktop.py ]; then
+        python3 /opt/kaze-linux/setup-desktop.py --action apply || true
+    fi
 fi

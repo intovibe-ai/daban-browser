@@ -18,11 +18,13 @@ jobs:
       - name: Check desktop entry and install on ephemeral machine
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool desktop-file-utils dbus-x11 ./kaze-linux_*_amd64.deb
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool x11-utils desktop-file-utils dbus-x11 ./kaze-linux_*_amd64.deb
           desktop-file-validate /usr/share/applications/kaze-linux.desktop
           ldd /opt/kaze-linux/kaze
       - name: Render and reopen a local page
         run: dbus-run-session -- xvfb-run -a python3 linux/smoke.py
+      - name: Verify MCP replies and native dialog closure
+        run: dbus-run-session -- xvfb-run -a python3 linux/dialog_smoke.py
       - name: Check package removal
         run: |
           sudo apt-get purge -y kaze-linux

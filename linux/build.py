@@ -10,8 +10,12 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
+from patch_daban import patch_daban
+from patch_dialogs import patch_dialogs
+
 HERE = Path(__file__).resolve().parent
 KAZE = "0.45.0"
+VERSION = f"{KAZE}-5"
 ELECTRON = "45.6.0"
 KAZE_ZIP = f"Kaze-{KAZE}-mac.zip"
 ELECTRON_ZIP = f"electron-v{ELECTRON}-linux-x64.zip"
@@ -25,7 +29,7 @@ SOURCES = {
         "eff2a0a09060c5ab97420a0bcc00d23c43e704553f13d5d4407a42ffad6ac772",
     ),
 }
-PACKAGE = f"kaze-linux_{KAZE}-1_amd64.deb"
+PACKAGE = f"kaze-linux_{VERSION}_amd64.deb"
 
 
 def verify(path, expected):
@@ -77,6 +81,8 @@ def stage(root, kaze, electron):
     extract(kaze, resources, "Kaze.app/Contents/Resources/")
     if not (resources / "app.asar").is_file():
         raise ValueError("Kaze application archive missing")
+    patch_dialogs(resources / "app.asar")
+    patch_daban(resources / "app.asar")
     # node-gyp-build prefers build/Release over prebuilds. The former is Mach-O.
     tree = resources / "app.asar.unpacked/node_modules/tree-sitter-javascript"
     native = tree / "prebuilds/linux-x64/tree-sitter-javascript.node"
@@ -86,7 +92,15 @@ def stage(root, kaze, electron):
     for source, target, mode in [
         ("kaze-linux", "usr/bin/kaze-linux", 0o755),
         ("kaze-linux.desktop", "usr/share/applications/kaze-linux.desktop", 0o644),
-        ("../Website/icon-512.png", "usr/share/icons/hicolor/512x512/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-48.png", "usr/share/icons/hicolor/48x48/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-64.png", "usr/share/icons/hicolor/64x64/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-128.png", "usr/share/icons/hicolor/128x128/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-256.png", "usr/share/icons/hicolor/256x256/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-512.png", "usr/share/icons/hicolor/512x512/apps/kaze-linux.png", 0o644),
+        ("assets/daban-icon-512.png", "opt/kaze-linux/resources/daban-icon-512.png", 0o644),
+        ("assets/daban-desktop-wallpaper.png", "usr/share/backgrounds/intovibe/daban-desktop-wallpaper.png", 0o644),
+        ("pin_dock.py", "opt/kaze-linux/pin-dock.py", 0o755),
+        ("setup_desktop.py", "opt/kaze-linux/setup-desktop.py", 0o755),
         ("apparmor", "etc/apparmor.d/kaze-linux", 0o644),
         ("postinst", "DEBIAN/postinst", 0o755),
         ("prerm", "DEBIAN/prerm", 0o755),
@@ -96,7 +110,7 @@ def stage(root, kaze, electron):
         shutil.copyfile(HERE / source, dest)
         dest.chmod(mode)
     (root / "DEBIAN/control").write_text(f"""Package: kaze-linux
-Version: {KAZE}-1
+Version: {VERSION}
 Architecture: amd64
 Section: web
 Priority: optional
