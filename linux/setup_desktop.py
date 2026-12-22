@@ -23,7 +23,7 @@ DEFAULT_WORKSPACES = ("workspace0", "workspace1", "workspace2", "workspace3")
 
 
 def log(msg: str) -> None:
-    print(f"[kaze-setup-desktop] {msg}", flush=True)
+    print(f"[daban-setup-desktop] {msg}", flush=True)
 
 
 def discover_users(explicit_user: str | None) -> list[pwd.struct_passwd]:

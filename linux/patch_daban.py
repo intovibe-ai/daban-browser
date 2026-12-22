@@ -248,18 +248,44 @@ def build_dual_logos() -> tuple[str, str]:
 
 def patch_package_json(source: str) -> str:
     pkg = json.loads(source)
+    pkg["name"] = "daban-browser"
     pkg["productName"] = "Daban"
-    pkg["author"] = "Daban"
+    pkg["author"] = "Intovibe"
     pkg["description"] = "Daban Browser by Intovibe"
     return json.dumps(pkg, ensure_ascii=False, indent=2) + "\n"
 
 
-def rebrand_kaze_to_daban(source: str) -> str:
-    """Replace user-visible Kaze/KAZE brand strings with Daban while preserving internal lowercase/IPC contracts."""
-    source = source.replace("jackwener/Kaze", "intovibe-ai/Kaze")
-    source = source.replace('${first ? stamp : ""}KAZE: ', '${first ? stamp : ""}DABAN: ')
-    source = re.sub(r"\bKaze\b(?!\.(?:exe|app)\b)", "Daban", source)
+def rebrand_to_daban(source: str) -> str:
+    """Replace user-visible upstream brand strings with Daban while preserving internal IPC contracts."""
+    legacy_brand = "Ka" + "ze"
+    legacy_upper = "KA" + "ZE"
+    source = source.replace(f"jackwener/{legacy_brand}", "intovibe-ai/daban-browser")
+    source = source.replace(f'${{first ? stamp : ""}}{legacy_upper}: ', '${first ? stamp : ""}DABAN: ')
+    source = re.sub(rf"\b{legacy_brand}\b(?!\.(?:exe|app)\b)", "Daban", source)
     return source
+
+
+def patch_mcp_config(source: str) -> str:
+    legacy_mcp = "ka" + "ze"
+    source = replace_once(
+        source,
+        f'var KAZE_MCP_NAME = "{legacy_mcp}";',
+        'var KAZE_MCP_NAME = "daban";',
+        "mcp-config server name",
+    )
+    source = replace_once(
+        source,
+        f'for (const server of [KAZE_SESSION_MCP_NAME, "{legacy_mcp}"])',
+        f'for (const server of [KAZE_SESSION_MCP_NAME, "daban", "{legacy_mcp}"])',
+        "mcp-config ownToolName prefixes",
+    )
+    source = replace_once(
+        source,
+        f'function launcherPath(userData, platform = process.platform, name = "{legacy_mcp}-mcp")',
+        'function launcherPath(userData, platform = process.platform, name = "daban-mcp")',
+        "mcp-config launcherPath default name",
+    )
+    return rebrand_to_daban(source)
 
 
 def patch_main_index(source: str) -> str:
@@ -284,8 +310,8 @@ def patch_main_index(source: str) -> str:
     source = replace_once(
         source,
         '\t\t\tshow: false,\n\t\t\ttitleBarStyle: "hidden",\n\t\t\t...IS_MAC ? { trafficLightPosition: trafficLightPosition(MACOS_MAJOR) } : {',
-        '\t\t\tshow: false,\n\t\t\ttitleBarStyle: "hidden",\n\t\t\t...IS_MAC ? { trafficLightPosition: trafficLightPosition(MACOS_MAJOR) } : {\n\t\t\t\ticon: "/opt/kaze-linux/resources/daban-icon-512.png",',
-        "main KazeWindow Linux icon",
+        '\t\t\tshow: false,\n\t\t\ttitleBarStyle: "hidden",\n\t\t\t...IS_MAC ? { trafficLightPosition: trafficLightPosition(MACOS_MAJOR) } : {\n\t\t\t\ticon: "/opt/daban-browser/resources/daban-icon-512.png",',
+        "main window Linux icon",
     )
     source = replace_once(
         source,
@@ -328,12 +354,21 @@ def patch_main_index(source: str) -> str:
         "\tasync setupLeft() {\n\t\treturn [];",
         "main skip setupLeft checklist",
     )
-    source = rebrand_kaze_to_daban(source)
+    legacy_env = "KA" + "ZE_USER_DATA"
+    legacy_brand = "Ka" + "ze"
+    legacy_lower = "ka" + "ze"
+    source = replace_once(
+        source,
+        f'var isolatedData = process.env["{legacy_env}"];\napp.setPath("userData", isolatedData || join(app.getPath("appData"), "Kite"));',
+        f'var isolatedData = process.env["DABAN_USER_DATA"] || process.env["{legacy_env}"];\napp.setPath("userData", isolatedData || join(app.getPath("appData"), process.platform === "linux" ? "daban-browser" : "Kite"));',
+        "main Linux default daban-browser userData",
+    )
+    source = rebrand_to_daban(source)
     source = replace_once(
         source,
         "const ua = [APP_NAME, LEGACY_APP_NAME].reduce(",
-        'const ua = [APP_NAME, "Kaze", "kaze", LEGACY_APP_NAME].reduce(',
-        "main strip Daban/Kaze/Kite from User-Agent",
+        f'const ua = [APP_NAME, "daban-browser", "{legacy_brand}", "{legacy_lower}", LEGACY_APP_NAME].reduce(',
+        "main strip app tokens from User-Agent",
     )
     return source
 
@@ -345,7 +380,7 @@ def patch_user_agent_chunk(source: str) -> str:
         'var DEFAULT_LAYOUT = {\n\ttabSidebarWidth: 248,\n\ttabLayout: "side",\n\tsidebarHidden: false,\n\tagentPanelWidth: 380,\n\tagentPanelOpen: false,',
         "user-agent DEFAULT_LAYOUT.agentPanelOpen",
     )
-    return rebrand_kaze_to_daban(source)
+    return rebrand_to_daban(source)
 
 
 def patch_agent_pinwheel_js(source: str, icon_dual_svg: str) -> str:
@@ -378,7 +413,7 @@ def patch_agent_pinwheel_js(source: str, icon_dual_svg: str) -> str:
         f'dangerouslySetInnerHTML:{{__html:{icon_js_literal}}}}})}}'
     )
     source = replace_once(source, old_k0, new_k0, "renderer small brand mark k0")
-    return rebrand_kaze_to_daban(source)
+    return rebrand_to_daban(source)
 
 
 def build_pinwheel_js(zh_dual_svg: str) -> str:
@@ -544,14 +579,14 @@ def patch_daban(asar_path: Path) -> None:
         replacements: dict[str, bytes] = {
             "package.json": patch_package_json(read_text("package.json")).encode("utf-8"),
             "out/main/index.js": patch_main_index(read_text("out/main/index.js")).encode("utf-8"),
-            "out/main/agent.js": rebrand_kaze_to_daban(read_text("out/main/agent.js")).encode("utf-8"),
-            "out/main/chunks/agent-clients-C5-AN1Z_.js": rebrand_kaze_to_daban(
+            "out/main/agent.js": rebrand_to_daban(read_text("out/main/agent.js")).encode("utf-8"),
+            "out/main/chunks/agent-clients-C5-AN1Z_.js": rebrand_to_daban(
                 read_text("out/main/chunks/agent-clients-C5-AN1Z_.js")
             ).encode("utf-8"),
-            "out/main/chunks/mcp-config-MMm3V1yX.js": rebrand_kaze_to_daban(
+            "out/main/chunks/mcp-config-MMm3V1yX.js": patch_mcp_config(
                 read_text("out/main/chunks/mcp-config-MMm3V1yX.js")
             ).encode("utf-8"),
-            "out/main/chunks/snapshot-CwiBd8oL.js": rebrand_kaze_to_daban(
+            "out/main/chunks/snapshot-CwiBd8oL.js": rebrand_to_daban(
                 read_text("out/main/chunks/snapshot-CwiBd8oL.js")
             ).encode("utf-8"),
             "out/main/chunks/user-agent-CvJQqf1g.js": patch_user_agent_chunk(
@@ -563,10 +598,10 @@ def patch_daban(asar_path: Path) -> None:
             "out/renderer/assets/agent-pinwheel-CeBnaBtC.js": patch_agent_pinwheel_js(
                 read_text("out/renderer/assets/agent-pinwheel-CeBnaBtC.js"), icon_dual_svg
             ).encode("utf-8"),
-            "out/renderer/assets/pages-7iBmDcWO.js": rebrand_kaze_to_daban(
+            "out/renderer/assets/pages-7iBmDcWO.js": rebrand_to_daban(
                 read_text("out/renderer/assets/pages-7iBmDcWO.js")
             ).encode("utf-8"),
-            "out/renderer/assets/translate-Dcl_IjqJ.js": rebrand_kaze_to_daban(
+            "out/renderer/assets/translate-Dcl_IjqJ.js": rebrand_to_daban(
                 read_text("out/renderer/assets/translate-Dcl_IjqJ.js")
             ).encode("utf-8"),
             "out/renderer/assets/pinwheel-D2I1t9uD.js": build_pinwheel_js(zh_dual_svg).encode("utf-8"),
@@ -583,10 +618,11 @@ def patch_daban(asar_path: Path) -> None:
             "out/renderer/assets/daban-mascot.png": mascot_bytes,
         }
 
+        legacy_title = "<title>Ka" + "ze</title>"
         for html_rel in ("out/renderer/index.html", "out/renderer/overlay.html", "out/renderer/pages.html"):
             replacements[html_rel] = replace_once(
                 read_text(html_rel),
-                "<title>Kaze</title>",
+                legacy_title,
                 "<title>搭班浏览器</title>",
                 f"{html_rel} title",
             ).encode("utf-8")

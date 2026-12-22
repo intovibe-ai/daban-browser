@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotently pin or unpin Kaze (搭班浏览器) on the XFCE4 bottom dock (panel-2)."""
+"""Idempotently pin or unpin Daban Browser (搭班浏览器) on the XFCE4 bottom dock (panel-2)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-DESKTOP_ID = "kaze-linux.desktop"
+DESKTOP_ID = "daban-browser.desktop"
 SYSTEM_DESKTOP = Path("/usr/share/applications") / DESKTOP_ID
 DEFAULT_PANEL_XML = Path("/etc/xdg/xfce4/panel/default.xml")
 
@@ -23,18 +23,18 @@ Name=Daban Browser
 Name[zh_CN]=搭班浏览器
 Comment=Browse the web with Daban Browser
 Comment[zh_CN]=使用搭班浏览器浏览网页与人机协作
-Exec=/usr/bin/kaze-linux %U
-TryExec=/usr/bin/kaze-linux
-Icon=kaze-linux
+Exec=/usr/bin/daban-browser %U
+TryExec=/usr/bin/daban-browser
+Icon=daban-browser
 Categories=Network;WebBrowser;
 Terminal=false
 StartupNotify=true
-StartupWMClass=kaze
+StartupWMClass=daban-browser
 """
 
 
 def log(msg: str) -> None:
-    print(f"[kaze-pin-dock] {msg}", flush=True)
+    print(f"[daban-pin-dock] {msg}", flush=True)
 
 
 def discover_users(explicit_user: str | None) -> list[pwd.struct_passwd]:
@@ -93,13 +93,13 @@ def write_launcher_desktop(panel_dir: Path, plugin_id: int, filename: str, uid: 
     return dest
 
 
-def desktop_file_is_kaze(path: Path) -> bool:
+def desktop_file_is_daban(path: Path) -> bool:
     if path.name == DESKTOP_ID:
         return True
     if not path.is_file():
         return False
     text = path.read_text(encoding="utf-8", errors="replace")
-    return "kaze-linux" in text
+    return "daban-browser" in text or "Daban Browser" in text or "搭班浏览器" in text
 
 
 def desktop_file_is_browser(path: Path) -> bool:
@@ -238,7 +238,7 @@ def operate_live_xfconf(pw: pwd.struct_passwd, live_env: dict[str, str], action:
 
     plugin_types: dict[int, str] = {}
     plugin_items: dict[int, list[str]] = {}
-    kaze_pids: list[int] = []
+    daban_pids: list[int] = []
 
     for pid in sorted(all_plugin_ids):
         t_res = run_as_user(pw, ["xfconf-query", "-c", "xfce4-panel", "-p", f"/plugins/plugin-{pid}"], live_env)
@@ -251,50 +251,50 @@ def operate_live_xfconf(pw: pwd.struct_passwd, live_env: dict[str, str], action:
                 )
                 items = parse_xfconf_str_array(i_res.stdout) if i_res.returncode == 0 else []
                 plugin_items[pid] = items
-                if any(desktop_file_is_kaze(panel_dir / f"launcher-{pid}" / it) for it in items):
-                    kaze_pids.append(pid)
+                if any(desktop_file_is_daban(panel_dir / f"launcher-{pid}" / it) for it in items):
+                    daban_pids.append(pid)
 
     if action == "check":
-        return any(pid in dock_ids for pid in kaze_pids)
+        return any(pid in dock_ids for pid in daban_pids)
 
     if action == "unpin":
-        if not kaze_pids:
+        if not daban_pids:
             return True
-        new_dock = [pid for pid in dock_ids if pid not in kaze_pids]
+        new_dock = [pid for pid in dock_ids if pid not in daban_pids]
         if new_dock != dock_ids and new_dock:
             cmd = ["xfconf-query", "-c", "xfce4-panel", "-p", "/panels/panel-2/plugin-ids", "--force-array"]
             for pid in new_dock:
                 cmd.extend(["-t", "int", "-s", str(pid)])
             run_as_user(pw, cmd, live_env)
-        for pid in kaze_pids:
+        for pid in daban_pids:
             run_as_user(pw, ["xfconf-query", "-c", "xfce4-panel", "-p", f"/plugins/plugin-{pid}", "-r", "-R"], live_env)
             shutil.rmtree(panel_dir / f"launcher-{pid}", ignore_errors=True)
         run_as_user(pw, ["xfce4-panel", "-r"], live_env)
-        log(f"unpinned Kaze from live XFCE dock for {pw.pw_name}")
+        log(f"unpinned Daban Browser from live XFCE dock for {pw.pw_name}")
         return True
 
     # action == "pin"
-    if kaze_pids:
-        kpid = kaze_pids[0]
-        item_name = (plugin_items.get(kpid) or [DESKTOP_ID])[0]
+    if daban_pids:
+        dpid = daban_pids[0]
+        item_name = (plugin_items.get(dpid) or [DESKTOP_ID])[0]
         prev_text = ""
-        existing_file = panel_dir / f"launcher-{kpid}" / item_name
+        existing_file = panel_dir / f"launcher-{dpid}" / item_name
         if existing_file.is_file():
             prev_text = existing_file.read_text(encoding="utf-8", errors="replace")
-        dest = write_launcher_desktop(panel_dir, kpid, item_name, pw.pw_uid, pw.pw_gid, home)
-        if kpid in dock_ids:
+        dest = write_launcher_desktop(panel_dir, dpid, item_name, pw.pw_uid, pw.pw_gid, home)
+        if dpid in dock_ids:
             if dest.read_text(encoding="utf-8", errors="replace") != prev_text:
                 run_as_user(pw, ["xfce4-panel", "-r"], live_env)
-            log(f"Kaze already pinned on live XFCE dock (plugin-{kpid}) for {pw.pw_name}")
+            log(f"Daban Browser already pinned on live XFCE dock (plugin-{dpid}) for {pw.pw_name}")
             return True
         idx = choose_insert_index(dock_ids, plugin_types, plugin_items, panel_dir)
-        new_dock = [*dock_ids[:idx], kpid, *dock_ids[idx:]]
+        new_dock = [*dock_ids[:idx], dpid, *dock_ids[idx:]]
     else:
-        kpid = (max(all_plugin_ids) if all_plugin_ids else 22) + 1
-        write_launcher_desktop(panel_dir, kpid, DESKTOP_ID, pw.pw_uid, pw.pw_gid, home)
+        dpid = (max(all_plugin_ids) if all_plugin_ids else 22) + 1
+        write_launcher_desktop(panel_dir, dpid, DESKTOP_ID, pw.pw_uid, pw.pw_gid, home)
         r1 = run_as_user(
             pw,
-            ["xfconf-query", "-c", "xfce4-panel", "-p", f"/plugins/plugin-{kpid}", "-n", "-t", "string", "-s", "launcher"],
+            ["xfconf-query", "-c", "xfce4-panel", "-p", f"/plugins/plugin-{dpid}", "-n", "-t", "string", "-s", "launcher"],
             live_env,
         )
         r2 = run_as_user(
@@ -304,7 +304,7 @@ def operate_live_xfconf(pw: pwd.struct_passwd, live_env: dict[str, str], action:
                 "-c",
                 "xfce4-panel",
                 "-p",
-                f"/plugins/plugin-{kpid}/items",
+                f"/plugins/plugin-{dpid}/items",
                 "-n",
                 "-a",
                 "-t",
@@ -317,7 +317,7 @@ def operate_live_xfconf(pw: pwd.struct_passwd, live_env: dict[str, str], action:
         if r1.returncode != 0 or r2.returncode != 0:
             return None
         idx = choose_insert_index(dock_ids, plugin_types, plugin_items, panel_dir)
-        new_dock = [*dock_ids[:idx], kpid, *dock_ids[idx:]]
+        new_dock = [*dock_ids[:idx], dpid, *dock_ids[idx:]]
 
     cmd = ["xfconf-query", "-c", "xfce4-panel", "-p", "/panels/panel-2/plugin-ids", "--force-array"]
     for pid in new_dock:
@@ -326,7 +326,7 @@ def operate_live_xfconf(pw: pwd.struct_passwd, live_env: dict[str, str], action:
     if r3.returncode != 0:
         return None
     run_as_user(pw, ["xfce4-panel", "-r"], live_env)
-    log(f"pinned Kaze to live XFCE bottom dock (plugin-{kpid}) for {pw.pw_name}")
+    log(f"pinned Daban Browser to live XFCE bottom dock (plugin-{dpid}) for {pw.pw_name}")
     return True
 
 
@@ -370,7 +370,7 @@ def operate_xml_file(
     all_plugin_ids: set[int] = set(dock_ids)
     plugin_types: dict[int, str] = {}
     plugin_items: dict[int, list[str]] = {}
-    kaze_pids: list[int] = []
+    daban_pids: list[int] = []
 
     for prop in plugins_prop.findall("./property"):
         pname = prop.attrib.get("name", "")
@@ -388,11 +388,11 @@ def operate_xml_file(
             items = [v.attrib.get("value", "") for v in (items_prop.findall("./value") if items_prop is not None else [])]
             items = [it for it in items if it]
             plugin_items[pid] = items
-            if any(desktop_file_is_kaze(panel_dir / f"launcher-{pid}" / it) for it in items):
-                kaze_pids.append(pid)
+            if any(desktop_file_is_daban(panel_dir / f"launcher-{pid}" / it) for it in items):
+                daban_pids.append(pid)
 
     if action == "check":
-        return any(pid in dock_ids for pid in kaze_pids)
+        return any(pid in dock_ids for pid in daban_pids)
 
     def save_xml() -> None:
         ET.indent(tree, space="  ")
@@ -407,37 +407,37 @@ def operate_xml_file(
         tmp_path.replace(xml_path)
 
     if action == "unpin":
-        if not kaze_pids:
+        if not daban_pids:
             return True
         for v in list(plugin_ids_prop.findall("./value")):
-            if v.attrib.get("value", "").isdigit() and int(v.attrib["value"]) in kaze_pids:
+            if v.attrib.get("value", "").isdigit() and int(v.attrib["value"]) in daban_pids:
                 plugin_ids_prop.remove(v)
         for prop in list(plugins_prop.findall("./property")):
             pname = prop.attrib.get("name", "")
-            if pname in {f"plugin-{pid}" for pid in kaze_pids}:
+            if pname in {f"plugin-{pid}" for pid in daban_pids}:
                 plugins_prop.remove(prop)
-        for pid in kaze_pids:
+        for pid in daban_pids:
             shutil.rmtree(panel_dir / f"launcher-{pid}", ignore_errors=True)
         save_xml()
         return True
 
     # action == "pin"
-    if kaze_pids:
-        kpid = kaze_pids[0]
-        item_name = (plugin_items.get(kpid) or [DESKTOP_ID])[0]
-        write_launcher_desktop(panel_dir, kpid, item_name, uid, gid, home)
-        if kpid in dock_ids:
+    if daban_pids:
+        dpid = daban_pids[0]
+        item_name = (plugin_items.get(dpid) or [DESKTOP_ID])[0]
+        write_launcher_desktop(panel_dir, dpid, item_name, uid, gid, home)
+        if dpid in dock_ids:
             return True
         idx = choose_insert_index(dock_ids, plugin_types, plugin_items, panel_dir)
-        new_dock = [*dock_ids[:idx], kpid, *dock_ids[idx:]]
+        new_dock = [*dock_ids[:idx], dpid, *dock_ids[idx:]]
     else:
-        kpid = (max(all_plugin_ids) if all_plugin_ids else 22) + 1
-        write_launcher_desktop(panel_dir, kpid, DESKTOP_ID, uid, gid, home)
-        p_el = ET.SubElement(plugins_prop, "property", {"name": f"plugin-{kpid}", "type": "string", "value": "launcher"})
+        dpid = (max(all_plugin_ids) if all_plugin_ids else 22) + 1
+        write_launcher_desktop(panel_dir, dpid, DESKTOP_ID, uid, gid, home)
+        p_el = ET.SubElement(plugins_prop, "property", {"name": f"plugin-{dpid}", "type": "string", "value": "launcher"})
         items_el = ET.SubElement(p_el, "property", {"name": "items", "type": "array"})
         ET.SubElement(items_el, "value", {"type": "string", "value": DESKTOP_ID})
         idx = choose_insert_index(dock_ids, plugin_types, plugin_items, panel_dir)
-        new_dock = [*dock_ids[:idx], kpid, *dock_ids[idx:]]
+        new_dock = [*dock_ids[:idx], dpid, *dock_ids[idx:]]
 
     for v in list(plugin_ids_prop.findall("./value")):
         plugin_ids_prop.remove(v)

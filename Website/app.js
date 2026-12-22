@@ -1,4 +1,4 @@
-/* Kaze — kaze.build
+/* Daban Browser — daban.work
    Plain JS. The live window is driven by a small state object and a tour runner. */
 (function () {
   'use strict';
@@ -31,21 +31,21 @@
     'eb.agent': '智能体', 'eb.tabs': '标签页', 'eb.tr': '翻译', 'eb.pal': '命令面板', 'eb.ads': '广告拦截', 'eb.colour': '颜色',
     'eb.imp': '换过来', 'eb.priv': '隐私', 'eb.agents': '你的其他 agent', 'eb.faq': '常见问题',
     'agents.title': 'Claude Code 也能用你的标签页。',
-    'agents.lead': 'Kaze 会找到你电脑上的 Claude Code、Codex、Cursor 等 agent，通过它的 MCP 服务器一次接好。它们在你真实的标签页里读和做事，用的是你的登录状态，每一步都像 Kaze 自己做的一样显示出来。',
+    'agents.lead': 'Daban 会找到你电脑上的 Claude Code、Codex、Cursor 等 agent，通过它的 MCP 服务器一次接好。它们在你真实的标签页里读和做事，用的是你的登录状态，每一步都像 Daban 自己做的一样显示出来。',
     'agents.note': '在设置里断开任何一个，它就一直保持断开。',
-    'term.ask': '读一下我在 Kaze 里开着的航班，把最便宜的加进 plan.md',
+    'term.ask': '读一下我在 Daban 里开着的航班，把最便宜的加进 plan.md',
     'term.r1': '「飞往里斯本的航班」里有 3 个标签页', 'term.r3': '已加入 11 月 20 日周五，TP1351，€97',
     'faq.title': '下载之前。',
-    'faq.more': '还有别的问题？<a href="https://github.com/jackwener/Kaze/issues">在 GitHub 上问</a>。',
-    'faq.q1.q': 'Kaze 免费吗？', 'faq.q1.a': '免费，也不用注册账号。智能体用你选的模型运行：用 ChatGPT 登录、填你自己的 API 密钥，或者接任何兼容 OpenAI 的接口。',
+    'faq.more': '还有别的问题？<a href="https://github.com/intovibe-ai/daban-browser/issues">在 GitHub 上问</a>。',
+    'faq.q1.q': '搭班浏览器支持哪些模型？', 'faq.q1.a': '智能体用你选的模型运行：可接入企业网关、填写你自己的 API 密钥，或者接任何兼容 OpenAI 的接口。',
     'faq.q2.q': '支持哪些电脑？', 'faq.q2.a': 'macOS 13 及以上的 Mac（Apple 芯片和 Intel），以及 Windows 10 和 11 的电脑（x64 和 ARM，从 0.27 版开始）。',
     'faq.q3.q': '我浏览的内容会离开我的电脑吗？', 'faq.q3.a': '活动记录、历史和设置都留在你的电脑上。你交给智能体一件事时，它为这件事读到的内容会发给你选的模型，不会发到别处。',
     'faq.q4.q': '智能体会做我没让它做的事吗？', 'faq.q4.a': '它在自己的标签页里做事，每一步都让你看见。付款、发送、删除或运行任何东西之前，它都会先问你。随时按 ⌘. 就能接管。',
     'faq.q5.q': '我的 Chrome 扩展能用吗？', 'faq.q5.a': '能。可以从 Chrome 一起搬过来，也可以从 Chrome 网上应用店装新的。',
-    'faq.q6.q': '怎么更新？', 'faq.q6.a': 'Kaze 会自己检查新版本并更新。每个版本和更新说明都在 GitHub 上。',
+    'faq.q6.q': '怎么更新？', 'faq.q6.a': '可通过云工作站软件包或 GitHub Releases 更新。',
     'foot.issues': '报告问题', 'foot.faq': '常见问题',
     'agent.title': '它在自己的标签页里做事。',
-    'agent.lead': '在侧边栏或浮动卡片里提出要求，用你自己选的模型。Kaze 会在后台标签页里打开需要的网页，并把它们归进一个以任务命名的分组。你自己的标签页原样不动。',
+    'agent.lead': '在侧边栏或浮动卡片里提出要求，用你自己选的模型。Daban 会在后台标签页里打开需要的网页，并把它们归进一个以任务命名的分组。你自己的标签页原样不动。',
     'dock.stop': '停止', 'dock.take': '接管',
     'agent.dock.t': '每一步，都在页面底部。',
     'agent.dock.p': '底栏告诉你它此刻在做什么。可以让它停下，也可以按 <kbd>⌘.</kbd> 接管，亲手操作页面；按 <kbd>⇧⌘↩</kbd> 再交还给它。',
@@ -62,7 +62,7 @@
     'more.sched.t': '定时任务', 'more.sched.p': '让它每天早上 8 点查一次价格，或者周五 9 点执行一次。',
     'more.act.t': '活动记录', 'more.act.p': '一份私密、只存在本地的记录，记下你做过和读过的内容。问它“上周那篇讲电车的文章”，它就能找到。',
     'more.media.t': '说话与下载', 'more.media.p': '输入框支持语音转文字。通过 yt-dlp 和 ffmpeg 下载视频与音频。',
-    'more.mcp.t': '你的其他智能体', 'more.mcp.p': 'Claude Code、Codex 和 Cursor 可以通过 Kaze 的 MCP 服务器操作它的标签页。',
+    'more.mcp.t': '你的其他智能体', 'more.mcp.p': 'Claude Code、Codex 和 Cursor 可以通过 Daban 的 MCP 服务器操作它的标签页。',
     'tabs.title': '一直整整齐齐的标签页。',
     'tabs.lead': '今天打开的标签页都在“清除”分隔线上方。一键全部关闭，点“撤销”又都回来。',
     'tabs.f1': '清除掉的标签页，连同分组，按“撤销”或 ⌘⇧T 就能整批回来。',
@@ -73,7 +73,7 @@
     'tr.off': '原文', 'tr.bi': '双语', 'tr.only': '仅译文',
     'tr.hint': '切到“原文”，再按住 ⌥ 悬停在某一段上（触屏上点一下）。',
     'pal.title': '⌘K 记得你刚才在哪。',
-    'pal.lead': '面板一打开就停在你上一个标签页上，按 <kbd>↩</kbd> 就回去了。每一行都写明 <kbd>↩</kbd> 会做什么。它会算数。按 <kbd>⌘↩</kbd>，把你输入的内容交给 Kaze。',
+    'pal.lead': '面板一打开就停在你上一个标签页上，按 <kbd>↩</kbd> 就回去了。每一行都写明 <kbd>↩</kbd> 会做什么。它会算数。按 <kbd>⌘↩</kbd>，把你输入的内容交给 Daban。',
     'pal.try': '试试', 'pal.tryAsk': '周六在阿尔法玛怎么玩',
     'ads.title': '广告和跟踪器，根本不加载。',
     'ads.lead': '拦截是内置的，规则列表每天更新。不用装任何东西，也可以对某个网站一键关闭。',
@@ -88,14 +88,14 @@
     'priv.1.t': '用你自己的模型', 'priv.1.p': '智能体用你选的模型、你自己的密钥运行。想换随时换。',
     'priv.2.t': '本地优先', 'priv.2.p': '活动记录、历史和设置都存在你的电脑上，智能体也从那里回忆。',
     'priv.3.t': 'English 和简体中文', 'priv.3.p': '整个应用，两种语言。',
-    'close.title': '风过，事成。',
-    'close.p': 'Kaze 是日语里的「風」。交给它一件事，看你的标签页自己动起来。',
+    'close.title': '搭班同行，事半功倍。',
+    'close.p': '把繁琐网页操作交给你的 AI 搭档，看你的标签页自己动起来。',
     'foot.releases': '版本发布'
   };
 
   var T = {
     en: {
-      newTab: 'New tab', askLabel: 'Ask Kaze', askPh: 'Ask Kaze, or @ a tab', model: 'Sonnet 5.5',
+      newTab: 'New tab', askLabel: 'Ask Daban', askPh: 'Ask Daban, or @ a tab', model: 'Sonnet 5.5',
       clear: 'Clear', undo: 'Undo', closedN: 'Closed {n} tabs',
       emptyHi: 'What should I do?', emptySub: 'I work in tabs of my own.',
       sug1: 'Find a flight to Lisbon under €120', sug2: 'Translate this page', sug3: "Tidy up today's tabs",
@@ -106,29 +106,29 @@
       s4: 'Filtering under €120: 4 flights', s5: 'Picking TAP TP1351, 09:40, €97', s6: 'Opening checkout on flytap.com',
       s7: 'Filling in passenger details', s8: 'Waiting for you to approve €97', s9: 'Paying €97',
       permTitle: 'Pay €97 to TAP Air Portugal', permSub: 'London to Lisbon, 09:40', notNow: 'Not now', pay: 'Pay',
-      took: 'You took over.', handedBack: 'Back to Kaze.', driving: "You're driving", handBack: 'Hand back',
+      took: 'You took over.', handedBack: 'Back to Daban.', driving: "You're driving", handBack: 'Hand back',
       stop: 'Stop', takeOver: 'Take over',
       stopped: 'Stopped. The tabs I opened are still in “Flights to Lisbon”.',
       notNowReply: "Okay, I didn't pay. The checkout is still open in its tab if you want it.",
       booked: 'Booked. TP1351 leaves Heathrow at 09:40 on Friday 20 Nov and lands in Lisbon at 12:15. €97, paid with the card ending 4242.',
       closeN: 'Close the {n} tabs it opened', keep: 'Keep', closedGroup: 'Closed {n} tabs.', keptGroup: 'Kept in “Flights to Lisbon”.',
       demoReply: "In the app I'd do that right in your tabs. In this demo, try one of these:",
-      palPh: 'Search tabs and history, or ask Kaze', aSwitch: 'Switch to tab', aOpen: 'Open', aSearch: 'Search', aCopy: 'Copy', aAsk: 'Ask Kaze',
-      secTabs: 'Open tabs', secHist: 'History', searchFor: 'Search the web for “{q}”', askFor: 'Ask Kaze: {q}', copied: 'Copied {v}',
+      palPh: 'Search tabs and history, or ask Daban', aSwitch: 'Switch to tab', aOpen: 'Open', aSearch: 'Search', aCopy: 'Copy', aAsk: 'Ask Daban',
+      secTabs: 'Open tabs', secHist: 'History', searchFor: 'Search the web for “{q}”', askFor: 'Ask Daban: {q}', copied: 'Copied {v}',
       trFrom: 'Translated from <b>Portuguese</b> by Google Translate', trOff: 'Original', trBi: 'Bilingual', trOnly: 'Translation only',
-      would: '↩ would {a}: {t}', switchTo: 'switch to', open: 'open', search: 'search', copy: 'copy', ask: 'ask Kaze',
-      cap_agent1: 'You ask in the side panel. Kaze opens a tab of its own and groups it under the task.',
+      would: '↩ would {a}: {t}', switchTo: 'switch to', open: 'open', search: 'search', copy: 'copy', ask: 'ask Daban',
+      cap_agent1: 'You ask in the side panel. Daban opens a tab of its own and groups it under the task.',
       cap_agent2: 'The dock at the page\'s foot shows the live step. Press <b>Take over ⌘.</b> to drive it yourself.',
       cap_agent3: 'Before it pays, it asks. Press <b>Pay ↩</b> or <b>Not now</b>.',
       cap_agent4: 'Done. One press closes the tabs it opened.',
-      cap_pal: '<b>⌘K</b> opens on your last tab. Each row says what ↩ does. It does sums, and ⌘↩ asks Kaze.',
+      cap_pal: '<b>⌘K</b> opens on your last tab. Each row says what ↩ does. It does sums, and ⌘↩ asks Daban.',
       cap_tr: '<b>⌥E</b> turns the page bilingual. Hold ⌥ and hover to translate one paragraph.',
       cap_tidy: 'Today\'s tabs sit above <b>Clear</b>. One press, and Undo if you change your mind.',
-      cap_drive: 'You\'re driving. Kaze waits. Press <b>Hand back ⇧⌘↩</b> when you\'re done.',
+      cap_drive: 'You\'re driving. Daban waits. Press <b>Hand back ⇧⌘↩</b> when you\'re done.',
       dockWords: ['Reading Orbit…', 'Comparing 4 flights…', 'Filling in passenger details…', 'Checking the seat map…']
     },
     zh: {
-      newTab: '新标签页', askLabel: '问 Kaze', askPh: '问 Kaze，或 @ 一个标签页', model: 'Sonnet 5.5',
+      newTab: '新标签页', askLabel: '问 Daban', askPh: '问 Daban，或 @ 一个标签页', model: 'Sonnet 5.5',
       clear: '清除', undo: '撤销', closedN: '已关闭 {n} 个标签页',
       emptyHi: '要我做点什么？', emptySub: '我会在自己的标签页里做事。',
       sug1: '找一张 €120 以内飞里斯本的机票', sug2: '翻译这个页面', sug3: '收拾一下今天的标签页',
@@ -139,25 +139,25 @@
       s4: '筛选 €120 以内：4 个航班', s5: '选定 TAP TP1351，09:40，€97', s6: '在 flytap.com 打开结账页',
       s7: '填写乘客信息', s8: '等你确认支付 €97', s9: '正在支付 €97',
       permTitle: '向 TAP Air Portugal 支付 €97', permSub: '伦敦飞里斯本，09:40', notNow: '暂不', pay: '支付',
-      took: '你接管了。', handedBack: '已交还给 Kaze。', driving: '你在操作', handBack: '交还',
+      took: '你接管了。', handedBack: '已交还给 Daban。', driving: '你在操作', handBack: '交还',
       stop: '停止', takeOver: '接管',
       stopped: '已停止。我打开的标签页还在「飞往里斯本的航班」分组里。',
       notNowReply: '好的，没有付款。结账页还开在它的标签页里。',
       booked: '订好了。TP1351 于 11 月 20 日周五 09:40 从希思罗起飞，12:15 抵达里斯本。€97，已用尾号 4242 的卡支付。',
       closeN: '关闭它打开的 {n} 个标签页', keep: '保留', closedGroup: '已关闭 {n} 个标签页。', keptGroup: '已保留在「飞往里斯本的航班」。',
       demoReply: '在应用里，我会直接在你的标签页里做完。这个演示里，先试试这些：',
-      palPh: '搜索标签页和历史，或问 Kaze', aSwitch: '切换到标签页', aOpen: '打开', aSearch: '搜索', aCopy: '复制', aAsk: '问 Kaze',
-      secTabs: '打开的标签页', secHist: '历史', searchFor: '在网上搜索「{q}」', askFor: '问 Kaze：{q}', copied: '已复制 {v}',
+      palPh: '搜索标签页和历史，或问 Daban', aSwitch: '切换到标签页', aOpen: '打开', aSearch: '搜索', aCopy: '复制', aAsk: '问 Daban',
+      secTabs: '打开的标签页', secHist: '历史', searchFor: '在网上搜索「{q}」', askFor: '问 Daban：{q}', copied: '已复制 {v}',
       trFrom: '已由 Google 翻译从<b>葡萄牙语</b>译出', trOff: '原文', trBi: '双语', trOnly: '仅译文',
-      would: '↩ 会{a}：{t}', switchTo: '切换到', open: '打开', search: '搜索', copy: '复制', ask: '交给 Kaze',
-      cap_agent1: '你在侧边栏提出要求。Kaze 打开自己的标签页，归进以任务命名的分组。',
+      would: '↩ 会{a}：{t}', switchTo: '切换到', open: '打开', search: '搜索', copy: '复制', ask: '交给 Daban',
+      cap_agent1: '你在侧边栏提出要求。Daban 打开自己的标签页，归进以任务命名的分组。',
       cap_agent2: '页面底部的底栏显示它正在做的那一步。按 <b>接管 ⌘.</b> 就能亲手操作。',
       cap_agent3: '付款之前，它先问你。点 <b>支付 ↩</b> 或 <b>暂不</b>。',
       cap_agent4: '完成了。一键关掉它打开的标签页。',
-      cap_pal: '<b>⌘K</b> 一打开就停在上一个标签页。每行写明 ↩ 会做什么。它会算数，⌘↩ 交给 Kaze。',
+      cap_pal: '<b>⌘K</b> 一打开就停在上一个标签页。每行写明 ↩ 会做什么。它会算数，⌘↩ 交给 Daban。',
       cap_tr: '<b>⌥E</b> 把页面变成双语对照。按住 ⌥ 悬停，只翻译一段。',
       cap_tidy: '今天的标签页都在 <b>清除</b> 上方。一键关闭，后悔了就撤销。',
-      cap_drive: '你在操作，Kaze 在等。做完按 <b>交还 ⇧⌘↩</b>。',
+      cap_drive: '你在操作，Daban 在等。做完按 <b>交还 ⇧⌘↩</b>。',
       dockWords: ['正在读 Orbit…', '正在比较 4 个航班…', '正在填写乘客信息…', '正在查看座位图…']
     }
   };
@@ -183,7 +183,7 @@
   function applyLang(l, user) {
     lang = l;
     root.lang = l === 'zh' ? 'zh-CN' : 'en';
-    if (user) store.set('kaze.lang', l);
+    if (user) store.set('daban.lang', l);
     $$('[data-i18n]').forEach(function (el) {
       if (el.dataset.en == null) el.dataset.en = el.textContent;
       el.textContent = l === 'zh' && ZH[el.dataset.i18n] ? ZH[el.dataset.i18n] : el.dataset.en;
@@ -204,11 +204,11 @@
     $$('[data-k]').forEach(function (el) { el.textContent = t(el.dataset.k); });
     $$('[data-kph]').forEach(function (el) { el.placeholder = t(el.dataset.kph); });
     $$('.lang-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
-    document.title = l === 'zh' ? 'Kaze：你在浏览，它在做事' : 'Kaze: the browser that works while you browse';
+    document.title = l === 'zh' ? '搭班浏览器：你在浏览，它在做事' : 'Daban Browser: the browser that works while you browse';
     var md = $('meta[name="description"]');
     if (md) {
       if (!md.dataset.en) md.dataset.en = md.content;
-      md.content = l === 'zh' ? 'Kaze 是一款安静、轻快的浏览器，支持 macOS 和 Windows，内置智能体。它在自己的标签页里做事，每一步都让你看见，付款、发送或删除之前先问你。免费。' : md.dataset.en;
+      md.content = l === 'zh' ? '搭班浏览器（Daban Browser）是 Intovibe 引途心流出品的人机协同浏览器，内置智能体。它在自己的标签页里做事，每一步都让你看见，付款、发送或删除之前先问你。' : md.dataset.en;
     }
     paintMeta();
     if (typeof onLangChange === 'function') onLangChange();
@@ -229,7 +229,7 @@
     $$('[data-meta]').forEach(function (el) { el.textContent = parts.join(' · '); });
   }
   if (window.fetch) {
-    fetch('https://api.github.com/repos/jackwener/Kaze/releases/latest')
+    fetch('https://api.github.com/repos/intovibe-ai/daban-browser/releases/latest')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (r) {
         if (!r || !r.tag_name) return;
@@ -285,7 +285,7 @@
     root.setAttribute('data-tone', name);
     $$('[data-tone-set]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.toneSet === name)); });
     var tc = $('meta[name="theme-color"]'); if (tc) tc.content = THEME[name];
-    if (user) store.set('kaze.tone', name);
+    if (user) store.set('daban.tone', name);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tone-set]');
@@ -1137,9 +1137,9 @@
       S.tabs.splice(4, 0, { id: nid, zone: 'today', title: title, host: it.kind === 'hist' ? it.h.host : 'search.example', path: it.kind === 'hist' ? '/' : '/?q=' + encodeURIComponent(it.q), l: title.charAt(0).toUpperCase(), c: 'f-sky', page: 'generic', blocked: 2 });
       entering[nid] = true;
       setActive(nid);
-    } else if (it.kind === 'ask') { askKaze(it.q); }
+    } else if (it.kind === 'ask') { askDaban(it.q); }
   }
-  function askKaze(q) {
+  function askDaban(q) {
     if (!q) return;
     if (!S.chat) toggleChat(true);
     addMsg('m-user', esc(q));
@@ -1238,7 +1238,7 @@
       if (!v) return;
       interrupt();
       $('#kz-input').value = '';
-      askKaze(v);
+      askDaban(v);
     });
     $('#kz-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#kz-form').requestSubmit ? $('#kz-form').requestSubmit() : $('#kz-form').dispatchEvent(new Event('submit')); }

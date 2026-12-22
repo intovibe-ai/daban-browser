@@ -1,6 +1,6 @@
-// Builds Kaze's skills market from skills/: each skills/<id>/SKILL.md copied to
-// Website/skills/<id>/SKILL.md and listed in Website/skills/index.json, which Kaze reads from
-// https://kaze.build/skills/index.json. Runs before every deploy (wrangler.jsonc build); run it
+// Builds Daban Browser's skills market from skills/: each skills/<id>/SKILL.md copied to
+// Website/skills/<id>/SKILL.md and listed in Website/skills/index.json. Runs before every
+// website deploy (wrangler.jsonc build); run it
 // by hand after changing a skill to check it: `node scripts/skills-index.mjs`.
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -14,11 +14,11 @@ const target = join(root, 'Website', 'skills')
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/
 const MAX = 64 * 1024
 // A skill's icon, next to its SKILL.md (the first of these it has), inlined in the index as a
-// data URL: Kaze shows it on the skill's card instead of guessing at its site's /favicon.ico.
+// data URL: Daban Browser shows it on the skill's card instead of guessing /favicon.ico.
 const ICONS = { 'icon.png': 'image/png', 'icon.svg': 'image/svg+xml', 'icon.webp': 'image/webp' }
 const MAX_ICON = 32 * 1024
 
-/** The frontmatter fields Kaze reads: strings, and `sites` as a list. */
+/** The frontmatter fields Daban Browser reads: strings, and `sites` as a list. */
 function frontmatter(text, file) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
   if (!m) throw new Error(`${file}: no frontmatter`)

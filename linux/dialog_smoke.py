@@ -29,7 +29,7 @@ class Probe(BaseHTTPRequestHandler):
                 <button id="alert">Alert</button>
                 <script>
                 document.querySelector('#confirm').onclick = () => setTimeout(() => {
-                    fetch('/answer/' + confirm('Kaze dialog test'));
+                    fetch('/answer/' + confirm('Daban dialog test'));
                 }, 150);
                 document.querySelector('#pair').onclick = () => setTimeout(() => {
                     const first = confirm('First');
@@ -73,7 +73,7 @@ class Bridge:
                 if "error" in response:
                     raise RuntimeError(response["error"])
                 return response["result"]
-        raise RuntimeError("Kaze MCP bridge closed unexpectedly")
+        raise RuntimeError("Daban MCP bridge closed unexpectedly")
 
     def call(self, name, **arguments):
         result = self.rpc("tools/call", name=name, arguments=arguments)
@@ -140,7 +140,7 @@ def exercise(mcp, url, pid):
     for api, choice in [("pending", "accept"), ("dialog", "dismiss"),
                         ("dialog", "accept"), ("pending", "dismiss")]:
         click("#confirm")
-        request, window = expect_dialog("Kaze dialog test")
+        request, window = expect_dialog("Daban dialog test")
         print(f"{api}.{choice} on GTK window {window}", flush=True)
         if api == "pending":
             mcp.js(f'await browser.pending.resolve({json.dumps(request)}, {{choice: "{choice}"}})')
@@ -164,24 +164,24 @@ def exercise(mcp, url, pid):
 
     # A human can still dismiss the native box while MCP is attached.
     click("#confirm")
-    _, window = expect_dialog("Kaze dialog test")
+    _, window = expect_dialog("Daban dialog test")
     subprocess.run(["xdotool", "windowfocus", "--sync", window, "key", "Escape"],
                    check=True, timeout=5)
     verify("false")
     mcp.call("release_tab", tabId=tab)
-    print("Kaze passed MCP, consecutive dialog, alert and keyboard checks.")
+    print("Daban Browser passed MCP, consecutive dialog, alert and keyboard checks.")
 
 
 def run(home, url):
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                XDG_CACHE_HOME=str(home / ".cache"), XDG_DATA_HOME=str(home / ".local/share"))
-    env.pop("KAZE_USER_DATA", None)
-    launcher = home / ".config/kaze-linux/bin/kaze-mcp"
-    with subprocess.Popen(["kaze-linux", url], env=env) as browser:
+    env.pop("DABAN_USER_DATA", None)
+    launcher = home / ".config/daban-browser/bin/daban-mcp"
+    with subprocess.Popen(["daban-browser", url], env=env) as browser:
         try:
             if not ready.wait(30):
                 raise TimeoutError("Page did not load")
-            wait_for(launcher.is_file, "Missing kaze-mcp launcher")
+            wait_for(launcher.is_file, "Missing daban-mcp launcher")
             with subprocess.Popen([launcher], env=env, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True) as bridge:
                 try:

@@ -2,11 +2,11 @@
 set -eu
 if [ "$1" = remove ]; then
     if command -v aa-enabled >/dev/null && aa-enabled -q; then
-        if grep -q '^kaze-linux ' /sys/kernel/security/apparmor/profiles; then
-            apparmor_parser -R /etc/apparmor.d/kaze-linux
+        if grep -q '^daban-browser ' /sys/kernel/security/apparmor/profiles; then
+            apparmor_parser -R /etc/apparmor.d/daban-browser
         fi
     fi
-    if command -v python3 >/dev/null 2>&1 && [ -f /opt/kaze-linux/pin-dock.py ]; then
-        python3 /opt/kaze-linux/pin-dock.py --action unpin || true
+    if command -v python3 >/dev/null 2>&1 && [ -f /opt/daban-browser/pin-dock.py ]; then
+        python3 /opt/daban-browser/pin-dock.py --action unpin || true
     fi
 fi

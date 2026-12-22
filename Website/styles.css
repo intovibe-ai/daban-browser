@@ -1,4 +1,4 @@
-/* Kaze — kaze.build
+/* Daban Browser — daban.work
    One tone (--h hue, --c chroma) drives the product's colour: the window's
    backboard, the ink and the sheen on paper. Change data-tone and it follows.
 
@@ -7,7 +7,7 @@
    the desktop the window sits on (a deep, saturated wallpaper in the tone,
    lit by soft blooms) › the window (the pastel backboard) › its paper
    (white). The site's own furniture (nav, sections, buttons) stays on the
-   neutral page in ink; the tone appears where Kaze appears. */
+   neutral page in ink; the tone appears where Daban appears. */
 
 @property --h { syntax: '<number>'; inherits: true; initial-value: 262; }
 @property --c { syntax: '<number>'; inherits: true; initial-value: .055; }
@@ -223,7 +223,7 @@ html[lang="zh-CN"] .hero h1 { letter-spacing: -.015em; line-height: 1.12; font-w
 .works b { font-weight: 600; color: var(--ink-2); letter-spacing: -.01em; }
 
 /* =====================================================================
-   The Kaze window (design size 1280×800, scaled by JS through --s)
+   The Daban Browser window (design size 1280×800, scaled by JS through --s)
    ===================================================================== */
 .kz {
   position: absolute; left: 0; top: 0; width: 1280px; height: 800px;
@@ -964,7 +964,7 @@ html[lang="zh-CN"] .closing h2 { letter-spacing: -.02em; line-height: 1.15; }
   .demo-dock { padding-left: 12px; }
 }
 
-/* The dock: Kaze's dark pill. */
+/* The dock: Daban's dark pill. */
 .kz-dock:not(.is-perm), .demo-dock {
   height: 36px; padding: 0 4px 0 12px; gap: 4px; border-radius: 12px; min-width: 0;
   background: rgb(29 29 29 / .88); color: #fff;

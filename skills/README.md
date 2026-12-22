@@ -1,9 +1,10 @@
-# Kaze's skills
+# Daban Browser Skills
 
-Kaze's skills market. Each is a folder with a `SKILL.md` in the
-[Agent Skills](https://agentskills.io) format (a name and description in frontmatter, then the
-instructions). Kaze lists them in Skills › Market, where you add the ones you want; an added skill
-is kept up to date until you edit it, and an edited one is never overwritten.
+Daban Browser's skills market. Each folder contains a `SKILL.md` in the
+[Agent Skills](https://agentskills.io) format (a `name` and `description` in YAML frontmatter,
+followed by step-by-step instructions). Daban Browser lists them in **Skills › Market**, where you
+can add the ones you need; an added skill stays up to date until you edit it locally, and edited
+skills are never overwritten.
 
 | Skill | What it does |
 |---|---|
@@ -13,14 +14,14 @@ is kept up to date until you edit it, and an edited one is never overwritten.
 | [`export-alipay-bills`](export-alipay-bills/SKILL.md) | 导出支付宝全部账单为表格 |
 | [`export-taobao-orders`](export-taobao-orders/SKILL.md) | 导出淘宝/天猫全部历史订单为表格 |
 
-They're written for Kaze's agent: they read pages through [BrowserMCP](https://github.com/jackwener/BrowserMCP)
-(`tab.read()`) and write with Kaze's `save_file`. Another agent with BrowserMCP can use them with
-its own way of writing files.
+Skills are written for Daban Browser's built-in agent and MCP workflow: they read pages through
+[BrowserMCP](https://github.com/jackwener/BrowserMCP) (`tab.read()`) and save artifacts via
+`save_file`. External agents connected through `daban-mcp` can also reuse these instructions with
+their own file-writing tools.
 
-A skill merged into this folder is in the market at the next deploy of kaze.build — no Kaze release
-needed (`node scripts/skills-index.mjs` builds `kaze.build/skills/index.json` from it; run it to check a
-new skill). To suggest one, open a pull request with its folder.
+Running `node scripts/skills-index.mjs` validates all skills in this folder and generates
+`Website/skills/index.json` along with `Website/skills/<id>/SKILL.md`. To add or improve a skill,
+open a pull request with its folder and run `node scripts/skills-index.mjs` to verify the schema.
 
-A skill about a site can bring the site's icon as `icon.png` (or `.svg`, `.webp`; at most 32 KB, 64×64
-is plenty) next to its `SKILL.md`: Kaze shows it on the skill's card. Without one the card shows the
-book glyph.
+A site-specific skill may include `icon.png` (or `.svg`, `.webp`; max 32 KB, 64×64 recommended)
+next to `SKILL.md` so Daban Browser renders the icon on its skill card.

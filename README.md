@@ -1,146 +1,88 @@
 <div align="center">
 
-<img src="Website/icon-512.png" width="96" height="96" alt="Kaze" />
+<img src="Website/icon-512.png" width="96" height="96" alt="Daban Browser" />
 
-# Kaze
+# Daban Browser (`daban-browser`)
 
-**A calm, quick browser for macOS and Windows, with an agent that works in your tabs.**
+**Intovibe's human-in-the-loop cloud workstation browser, with an embedded BrowserMCP bridge for AI teammates.**
 
-<a href="https://github.com/jackwener/Kaze/releases/latest"><img src="https://img.shields.io/github/v/release/jackwener/Kaze?style=for-the-badge&logo=apple&logoColor=white&label=Download%20for%20macOS&color=000000" alt="Download for macOS" /></a>
-<a href="https://github.com/jackwener/Kaze/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" /></a>
-<a href="https://kaze.build"><img src="https://img.shields.io/badge/Website-kaze.build-1E90FF?style=for-the-badge" alt="kaze.build" /></a>
+<a href="https://github.com/intovibe-ai/daban-browser"><img src="https://img.shields.io/badge/Repository-intovibe--ai%2Fdaban--browser-3D4A36?style=for-the-badge&logo=github&logoColor=white" alt="intovibe-ai/daban-browser" /></a>
+<a href="linux/README.md#english"><img src="https://img.shields.io/badge/Ubuntu%2024.04-daban--browser%20.deb-C97B43?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu 24.04 package" /></a>
+<a href="https://daban.work"><img src="https://img.shields.io/badge/Website-daban.work-2A2620?style=for-the-badge" alt="daban.work" /></a>
 
 **English** · [简体中文](README.zh-CN.md)
 
 </div>
 
-**Linux preview** · [Local build and installation for Ubuntu 24.04 x86_64](linux/README.md#english) · Community-maintained, with manual updates.
+<p align="center"><img src="assets/daban-browser.jpg" width="880" alt="Daban Browser running on an Intovibe cloud workstation desktop" /></p>
 
-<p align="center"><img src="assets/kaze.webp" width="800" alt="Kaze, with the agent finding a flight in a tab of its own" /></p>
+**Daban Browser** (`daban-browser`, 搭班浏览器) is the desktop browser built for Intovibe cloud workstations. Human teammates and AI employees (Codex, Claude Code, Kimi, Pi, Cursor, and custom MCP clients) share the same real, signed-in browser session: agents work in background tab groups, show every live action, pause for human approval before paying, sending, or deleting, and hand control back at any moment.
 
-Kaze is a browser you use every day that has an agent built in. Ask it for something and it
-works in tabs of its own, next to yours: it shows each step, lets you take over at any moment,
-and asks before it pays, sends or deletes anything. The same tabs, with your logins, are open to
-the agents you already use, such as Claude Code and Codex.
+## Key Capabilities
 
-Most AI browsing today means a choice. An extension drives your browser and takes it away from
-you while it works. A built-in or cloud browser leaves you signed out of everything. An AI
-browser often doesn't make a good everyday browser. Kaze is built to be both: a real browser for
-you, and a workspace for agents that never gets in your way.
-
-## What you can hand it
-
-Kaze's agent works with the logins already in your browser, so the things you'd otherwise click
-through page by page take one sentence. Copy any of these and try it.
-
-**Post for you** (it shows you exactly what it will post and waits for your OK)
-
-| To | Ask |
+| Capability | Details |
 |---|---|
-| Post on Xiaohongshu (RedNote) | `Write a 300-word caption for these 6 photos on my desktop and post them as a Xiaohongshu note` |
-| Check a note before it goes out | `Run my draft through the Xiaohongshu limit check and fix what it flags` |
-| Post on X | `Turn the key points of this blog post into a thread and post it on my X` |
-| Post on Douyin (TikTok China) | `Post the newest video in Downloads to Douyin with a title and three hashtags` |
-| One post, every platform | `Rewrite this for Xiaohongshu, Weibo and X in each one's style and post all three` |
+| **Shared Human + AI Tabs** | Agents open and group background tabs by task while leaving your active tabs untouched. Press `⌘.` / `Ctrl+.` at any time to take over a tab directly. |
+| **Approval Before High-Risk Actions** | Payment, publishing, deletion, and code execution trigger an explicit confirmation card before anything happens. |
+| **Embedded `daban-mcp` Server** | Exposes live signed-in tabs over MCP (`~/.config/daban-browser/bin/daban-mcp`) so workstation agents like Claude Code, Codex, Kimi, and Pi operate without losing login state. |
+| **Intovibe Visual System** | Styled with the official Daban palette (`Paper #F2EAD5`, `Paper 2 #EAE0C6`, `Sage Ink #3D4A36`, `Amber #C97B43`, `Ink #2A2620`), official four-dot mark, and direct-to-browser startup (skips first-run onboarding). |
+| **Cloud Workstation Desktop Integration** | Installing `daban-browser` on Ubuntu 24.04 + XFCE4 automatically pins the launcher to the bottom dock and applies the `#F2EAD5` Daban workstation wallpaper. |
+| **Reusable Agent Skills** | Supports [Agent Skills](https://agentskills.io) in [`skills/`](skills) for repeatable web workflows (order/bill exports, content preflight checks, web-to-markdown). |
 
-**Get your own data back**
+## Quick Start (Ubuntu 24.04 / Intovibe Cloud Workstation)
 
-| To | Ask |
-|---|---|
-| Every Alipay bill | `Export all my Alipay bills to a spreadsheet and show where the money went each month` |
-| Every JD order | `Export every JD order I've ever placed to CSV` |
-| Taobao orders | `Put what I bought on Taobao this year in a table, totals by category` |
-| A year of spending | `Combine this year's Alipay, JD and Taobao spending into one annual summary` |
+Build and install the `daban-browser` Debian package locally on Ubuntu 24.04 (`amd64`, X11/XFCE4):
 
-**Everyday chores**
-
-| To | Ask |
-|---|---|
-| Compare prices | `What do these headphones cost on JD, Taobao and Pinduoduo, with coupons and shipping?` |
-| Something every morning | `Every morning at 8, list the Hacker News posts about AI` |
-| Keep a page | `Save this page as Markdown` |
-
-Anything it has done once can be saved as a skill and done again in one sentence. The
-[skills market](skills) already has some: the [Xiaohongshu limit check](skills/xiaohongshu-limit-check/SKILL.md),
-[JD order export](skills/export-jd-orders/SKILL.md) and [Alipay bill export](skills/export-alipay-bills/SKILL.md),
-one click to add in Kaze's Skills › Market.
-
-## Quick start
-
-**1. Install.** From [Releases](https://github.com/jackwener/Kaze/releases/latest):
-- **Mac:** `Kaze-<version>-arm64.dmg` for Apple silicon or `Kaze-<version>.dmg` for Intel; drag
-  Kaze to Applications. macOS 13 or later.
-- **Windows:** `Kaze-<version>-win-x64.exe`, or `-win-arm64.exe` on an ARM PC; it installs for
-  you alone, no administrator needed. Windows 10 or 11. The installer isn't signed yet, so
-  SmartScreen asks once: More info › Run anyway.
-
-It's free, needs no account and updates itself.
-
-**2. Bring your things.** On first launch Kaze offers to bring in your tabs, logins, bookmarks,
-history and extensions from Chrome, Arc, Edge, Brave or Safari. Say yes and every site you're
-signed in to works in Kaze, and so does the agent.
-
-**3. Pick a model.** Sign in with ChatGPT, add your own API key, or point Kaze at any
-OpenAI-compatible endpoint (Settings › Agent).
-
-**4. Ask.** Press ⌘E to open the agent and try:
-
-```
-Find a flight from London to Lisbon on Friday under €120
+```sh
+python3 linux/build.py
+apt-get -s install --no-install-recommends ./daban-browser_0.45.0-7_amd64.deb
+sudo apt-get install --no-remove --no-install-recommends ./daban-browser_0.45.0-7_amd64.deb
 ```
 
-It opens what it needs in a tab group named for the task while you keep browsing. Press ⌘. to
-take over, and when it's done, one press closes the tabs it opened.
+Launch from the XFCE bottom dock (`Daban Browser` / `搭班浏览器`) or run:
 
-**5. Use it from your other agents.** Kaze finds Claude Code, Codex, Cursor, Claude Desktop,
-Gemini CLI and DeepSeek Harness on your Mac and connects them once through its MCP server. In
-Claude Code, for example:
-
-```
-Read the flights I left open in Kaze and add the cheapest to plan.md
+```sh
+daban-browser
 ```
 
-Disconnect any of them in Settings › External agents, and it stays disconnected.
+- **Install directory:** `/opt/daban-browser` (`/usr/bin/daban-browser`)
+- **Desktop entry:** `/usr/share/applications/daban-browser.desktop`
+- **User profile:** `$XDG_CONFIG_HOME/daban-browser` (defaults to `~/.config/daban-browser`, overrideable via `DABAN_USER_DATA`)
+- **MCP launcher:** `~/.config/daban-browser/bin/daban-mcp`
 
-## Custom Agent endpoints
+See [`linux/README.md`](linux/README.md#english) for offline archive caching, AppArmor sandboxing, and automated X11 + MCP dialog smoke tests.
 
-Kaze's built-in Agent can use a custom OpenAI-compatible endpoint. Open **Settings › Agent › Add custom endpoint…** to configure it.
+## Connecting AI Agents
 
-For a local gateway such as Magpie:
+### 1. External MCP Clients (Codex / Claude Code / Kimi / Pi / Cursor)
 
-1. Start the gateway and confirm that it supports OpenAI Chat Completions with streaming and tool calls (function calling). Kaze calls `{base}/chat/completions`; it does not use the Responses API.
-2. Enter a **Name** and the gateway's OpenAI-compatible **Base URL**. For a server exposing `/v1/...` on port 3425, use `http://127.0.0.1:3425/v1`.
-3. Leave **API key** empty if the gateway does not require one; otherwise, enter its key.
-4. Leave **Models** empty to have Kaze fetch chat models from `{base}/models`, or enter model IDs manually.
-5. Select a model that supports tool calling and send a small browser task.
+Open **Settings › External agents** inside Daban Browser to connect detected local agents in one click, or copy the generated MCP configuration (`daban-mcp`) into your workstation daemon / MCP client config.
 
-To let an external agent control Kaze's signed-in tabs, open **Settings › External agents**. Use one-click **Connect** for a supported client, or copy the **MCP configuration** into another MCP client. Magpie is a model gateway; an agent that uses Magpie for its model connects to Kaze through this external-agent flow.
+Once connected, any agent can inspect and act on your signed-in tabs:
 
-## Highlights
+```text
+Read the open tabs in Daban Browser and summarize the pricing table into plan.md
+```
 
-| | |
+### 2. Built-in Agent with Custom OpenAI-Compatible Endpoints
+
+Daban Browser's built-in sidebar agent supports any OpenAI Chat Completions endpoint (`{base}/chat/completions` with streaming and tool calling):
+
+1. Open **Settings › Agent › Add custom endpoint…**.
+2. Set **Name** and **Base URL** (e.g., an Intovibe gateway or local `/v1` proxy).
+3. Provide the **API key** (or leave empty for trusted local gateways) and select a tool-calling model.
+
+## Repository Layout
+
+| Path | Description |
 |---|---|
-| **Its own tabs, never yours** | The agent works in background tabs gathered in a group named for the task. Your tabs stay where you left them. Each tab shows its state: working, needs you, done, or you're driving. |
-| **It asks before it acts** | Before it pays, sends, deletes or runs anything, a card names the exact thing. Nothing happens until you say so. |
-| **Your models, your Mac** | It runs on the model you choose. Activity, history and settings stay on your Mac. |
-| **It learns your sites** | What the agent works out on a site is kept as that site's skill and given to it next time. You can read, edit or delete it in Skills. |
-| **More than one thing at a time** | Subagents split a big task into parallel parts. Scheduled tasks run every morning at 8 or once on Friday. Activity remembers what you read, so "that tram article from last week" finds it. |
-| **A browser first** | Tabs that tidy themselves, idle tabs that sleep, a ⌘K palette, ⌥E side-by-side translation, built-in ad blocking, Chrome extensions, one colour per window, English and 简体中文. |
+| [`linux/`](linux) | Ubuntu 24.04 `.deb` builder (`build.py`), ASAR brand/dialog patchers (`patch_daban.py`, `patch_dialogs.py`), XFCE4 dock & wallpaper scripts, and X11 smoke tests |
+| [`skills/`](skills) | Built-in Agent Skills market (`SKILL.md` packages built via `node scripts/skills-index.mjs`) |
+| [`Website/`](Website) | Static product overview and skills index (`wrangler.jsonc`) |
+| [`.github/workflows/linux.yml`](.github/workflows/linux.yml) | Ubuntu 24.04 package build, desktop entry check, and Xvfb/BrowserMCP dialog verification CI |
 
-## In this repository
+Daban Browser's MCP automation engine builds on [BrowserMCP](https://github.com/jackwener/BrowserMCP) (Apache-2.0).
 
-| | |
-|---|---|
-| [Releases](https://github.com/jackwener/Kaze/releases) | Kaze's builds and release notes |
-| [`skills/`](skills) | The skills market: what Kaze lists in Skills › Market, in the Agent Skills format; pull requests welcome |
-| [`Website/`](Website) | The homepage, [kaze.build](https://kaze.build) (static files, deployed with `npx wrangler deploy`) |
+## Feedback & Issues
 
-Kaze's browser tools come from [BrowserMCP](https://github.com/jackwener/BrowserMCP) (Apache-2.0),
-an open-source MCP server for driving a signed-in browser with a JavaScript workspace and reusable
-site adapters. It is the engine Kaze lends to your other agents, and it also works on its own
-with Chrome.
-
-## Feedback
-
-Bugs and ideas go in [Issues](https://github.com/jackwener/Kaze/issues). Please include
-Kaze's version (Kaze › About Kaze) and your Mac's chip.
+Report issues or feature requests in [intovibe-ai/daban-browser/issues](https://github.com/intovibe-ai/daban-browser/issues) along with your `daban-browser` package version (`Daban › About Daban`).

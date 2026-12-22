@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+if [ "$(id -u)" = 0 ]; then
+    echo "Launch Daban Browser from your desktop as a regular user." >&2
+    exit 1
+fi
+export DABAN_USER_DATA="${DABAN_USER_DATA:-${XDG_CONFIG_HOME:-$HOME/.config}/daban-browser}"
+mkdir -p -m 700 "$DABAN_USER_DATA"
+exec /opt/daban-browser/daban-browser "$@"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local Ubuntu 24.04 package from two checksum-pinned upstream releases."""
+"""Build a local Ubuntu 24.04 daban-browser package from checksum-pinned upstream releases."""
 
 import argparse
 import hashlib
@@ -14,14 +14,14 @@ from patch_daban import patch_daban
 from patch_dialogs import patch_dialogs
 
 HERE = Path(__file__).resolve().parent
-KAZE = "0.45.0"
-VERSION = f"{KAZE}-6"
+BASE_VERSION = "0.45.0"
+VERSION = f"{BASE_VERSION}-7"
 ELECTRON = "45.6.0"
-KAZE_ZIP = f"Kaze-{KAZE}-mac.zip"
+UPSTREAM_APP_ZIP = f"Kaze-{BASE_VERSION}-mac.zip"
 ELECTRON_ZIP = f"electron-v{ELECTRON}-linux-x64.zip"
 SOURCES = {
-    KAZE_ZIP: (
-        f"https://github.com/jackwener/Kaze/releases/download/v{KAZE}/{KAZE_ZIP}",
+    UPSTREAM_APP_ZIP: (
+        f"https://github.com/jackwener/Kaze/releases/download/v{BASE_VERSION}/{UPSTREAM_APP_ZIP}",
         "8d013dfe37983746ba252bd82f2e02b87412525ae97ca0ec68bb5a41da81cac9",
     ),
     ELECTRON_ZIP: (
@@ -29,7 +29,7 @@ SOURCES = {
         "eff2a0a09060c5ab97420a0bcc00d23c43e704553f13d5d4407a42ffad6ac772",
     ),
 }
-PACKAGE = f"kaze-linux_{VERSION}_amd64.deb"
+PACKAGE = f"daban-browser_{VERSION}_amd64.deb"
 
 
 def verify(path, expected):
@@ -47,8 +47,10 @@ def get_source(folder, name):
     else:
         with tempfile.TemporaryDirectory(dir=folder) as temp:
             tmp = Path(temp) / name
-            subprocess.run(["curl", "--proto", "=https", "-fLsS", "--retry", "3",
-                            "--max-time", "600", "-o", str(tmp), url], check=True)
+            subprocess.run(
+                ["curl", "--proto", "=https", "-fLsS", "--retry", "3", "--max-time", "600", "-o", str(tmp), url],
+                check=True,
+            )
             verify(tmp, digest)
             tmp.replace(path)
     return path
@@ -72,15 +74,15 @@ def extract(archive, destination, prefix=""):
             target.chmod(0o755 if mode & 0o111 else 0o644)
 
 
-def stage(root, kaze, electron):
-    app = root / "opt/kaze-linux"
+def stage(root, app_archive, electron):
+    app = root / "opt/daban-browser"
     extract(electron, app)
-    (app / "electron").rename(app / "kaze")
+    (app / "electron").rename(app / "daban-browser")
     resources = app / "resources"
     (resources / "default_app.asar").unlink()
-    extract(kaze, resources, "Kaze.app/Contents/Resources/")
+    extract(app_archive, resources, "Kaze.app/Contents/Resources/")
     if not (resources / "app.asar").is_file():
-        raise ValueError("Kaze application archive missing")
+        raise ValueError("Application archive missing")
     patch_dialogs(resources / "app.asar")
     patch_daban(resources / "app.asar")
     # node-gyp-build prefers build/Release over prebuilds. The former is Mach-O.
@@ -90,18 +92,18 @@ def stage(root, kaze, electron):
         raise ValueError("Missing Linux tree-sitter binding")
     shutil.copyfile(native, tree / "build/Release/tree_sitter_javascript_binding.node")
     for source, target, mode in [
-        ("kaze-linux", "usr/bin/kaze-linux", 0o755),
-        ("kaze-linux.desktop", "usr/share/applications/kaze-linux.desktop", 0o644),
-        ("assets/daban-icon-48.png", "usr/share/icons/hicolor/48x48/apps/kaze-linux.png", 0o644),
-        ("assets/daban-icon-64.png", "usr/share/icons/hicolor/64x64/apps/kaze-linux.png", 0o644),
-        ("assets/daban-icon-128.png", "usr/share/icons/hicolor/128x128/apps/kaze-linux.png", 0o644),
-        ("assets/daban-icon-256.png", "usr/share/icons/hicolor/256x256/apps/kaze-linux.png", 0o644),
-        ("assets/daban-icon-512.png", "usr/share/icons/hicolor/512x512/apps/kaze-linux.png", 0o644),
-        ("assets/daban-icon-512.png", "opt/kaze-linux/resources/daban-icon-512.png", 0o644),
+        ("daban-browser", "usr/bin/daban-browser", 0o755),
+        ("daban-browser.desktop", "usr/share/applications/daban-browser.desktop", 0o644),
+        ("assets/daban-icon-48.png", "usr/share/icons/hicolor/48x48/apps/daban-browser.png", 0o644),
+        ("assets/daban-icon-64.png", "usr/share/icons/hicolor/64x64/apps/daban-browser.png", 0o644),
+        ("assets/daban-icon-128.png", "usr/share/icons/hicolor/128x128/apps/daban-browser.png", 0o644),
+        ("assets/daban-icon-256.png", "usr/share/icons/hicolor/256x256/apps/daban-browser.png", 0o644),
+        ("assets/daban-icon-512.png", "usr/share/icons/hicolor/512x512/apps/daban-browser.png", 0o644),
+        ("assets/daban-icon-512.png", "opt/daban-browser/resources/daban-icon-512.png", 0o644),
         ("assets/daban-desktop-wallpaper.png", "usr/share/backgrounds/intovibe/daban-desktop-wallpaper.png", 0o644),
-        ("pin_dock.py", "opt/kaze-linux/pin-dock.py", 0o755),
-        ("setup_desktop.py", "opt/kaze-linux/setup-desktop.py", 0o755),
-        ("apparmor", "etc/apparmor.d/kaze-linux", 0o644),
+        ("pin_dock.py", "opt/daban-browser/pin-dock.py", 0o755),
+        ("setup_desktop.py", "opt/daban-browser/setup-desktop.py", 0o755),
+        ("apparmor", "etc/apparmor.d/daban-browser", 0o644),
         ("postinst", "DEBIAN/postinst", 0o755),
         ("prerm", "DEBIAN/prerm", 0o755),
     ]:
@@ -109,7 +111,7 @@ def stage(root, kaze, electron):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / source, dest)
         dest.chmod(mode)
-    (root / "DEBIAN/control").write_text(f"""Package: kaze-linux
+    (root / "DEBIAN/control").write_text(f"""Package: daban-browser
 Version: {VERSION}
 Architecture: amd64
 Section: web
@@ -128,18 +130,20 @@ Description: Daban Browser for Ubuntu 24.04
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/kaze-linux")
+    parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/daban-browser")
     parser.add_argument("--output", type=Path, default=Path.cwd() / PACKAGE)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    kaze = get_source(args.cache, KAZE_ZIP)
+    app_archive = get_source(args.cache, UPSTREAM_APP_ZIP)
     electron = get_source(args.cache, ELECTRON_ZIP)
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp) / "package"
-        stage(root, kaze, electron)
+        stage(root, app_archive, electron)
         # Root ownership in the deb without executing downloaded code as root.
-        subprocess.run(["dpkg-deb", "--root-owner-group", "-Zxz", "-z2",
-                        "--build", str(root), str(args.output.resolve())], check=True)
+        subprocess.run(
+            ["dpkg-deb", "--root-owner-group", "-Zxz", "-z2", "--build", str(root), str(args.output.resolve())],
+            check=True,
+        )
 
 
 if __name__ == "__main__":

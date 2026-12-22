@@ -1,7 +1,7 @@
 {
-  // kaze.build: the homepage in Website/, served as static assets by Cloudflare.
+  // Daban Browser: the homepage and skills index in Website/, served as static assets by Cloudflare.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kaze-website",
+  "name": "daban-browser-website",
   "compatibility_date": "2026-10-19",
   // The skills market (skills/ → Website/skills/, index.json) is built before each deploy.
   "build": {
@@ -9,9 +9,5 @@
   },
   "assets": {
     "directory": "Website"
-  },
-  "routes": [
-    { "pattern": "kaze.build", "custom_domain": true },
-    { "pattern": "www.kaze.build", "custom_domain": true }
-  ]
+  }
 }

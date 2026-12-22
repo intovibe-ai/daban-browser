@@ -1,4 +1,4 @@
-"""Keep Electron 45's native dialog in sync with Kaze's embedded BrowserMCP."""
+"""Keep Electron 45's native dialog in sync with Daban Browser's embedded BrowserMCP."""
 
 import hashlib
 import json

@@ -1,136 +1,86 @@
 <div align="center">
 
-<img src="Website/icon-512.png" width="96" height="96" alt="Kaze" />
+<img src="Website/icon-512.png" width="96" height="96" alt="搭班浏览器 Daban Browser" />
 
-# Kaze
+# 搭班浏览器 (`daban-browser`)
 
-**一个安静、快速的浏览器，支持 macOS 和 Windows，内置一个在你的标签页里干活的 agent。**
+**Intovibe 引途心流出品的人机协同云机浏览器，内置面向 AI 员工的 BrowserMCP 能力。**
 
-<a href="https://github.com/jackwener/Kaze/releases/latest"><img src="https://img.shields.io/github/v/release/jackwener/Kaze?style=for-the-badge&logo=apple&logoColor=white&label=%E4%B8%8B%E8%BD%BD%20macOS%20%E7%89%88&color=000000" alt="下载 macOS 版" /></a>
-<a href="https://github.com/jackwener/Kaze/releases/latest"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版" /></a>
-<a href="https://kaze.build"><img src="https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-kaze.build-1E90FF?style=for-the-badge" alt="kaze.build" /></a>
+<a href="https://github.com/intovibe-ai/daban-browser"><img src="https://img.shields.io/badge/%E4%BB%93%E5%BA%93-intovibe--ai%2Fdaban--browser-3D4A36?style=for-the-badge&logo=github&logoColor=white" alt="intovibe-ai/daban-browser" /></a>
+<a href="linux/README.md"><img src="https://img.shields.io/badge/Ubuntu%2024.04-daban--browser%20.deb-C97B43?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu 24.04 安装包" /></a>
+<a href="https://daban.work"><img src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-daban.work-2A2620?style=for-the-badge" alt="daban.work" /></a>
 
 [English](README.md) · **简体中文**
 
 </div>
 
-**Linux 预览版** · [Ubuntu 24.04 x86_64 本地构建和安装](linux/README.md) · 本分支由社区适配，版本更新需手动构建。
+<p align="center"><img src="assets/daban-browser.jpg" width="880" alt="运行在搭班云工作站桌面上的搭班浏览器" /></p>
 
-<p align="center"><img src="assets/kaze-zh.webp" width="800" alt="Kaze：agent 在自己的标签页里找机票" /></p>
+**搭班浏览器**（`daban-browser` / **Daban Browser**）是为 Intovibe（搭班）云工作站打造的桌面浏览器。人类员工与 AI 员工（Codex、Claude Code、Kimi、Pi、Cursor 等）共享同一个已登录的真实浏览器环境：AI 在独立的任务标签组中并行工作、实时展示每一步操作，在付款、发布、删除等高风险动作前主动请求人工确认，人类随时可以一键接管。
 
-Kaze 是一个可以天天用的浏览器，里面内置了 agent。你提一个要求，它就在你的标签页旁边、用它自己的
-标签页去做：每一步都给你看，你随时可以接手，付款、发送、删除之前一定先问你。这些带着你登录状态的
-标签页，你已经在用的 agent（比如 Claude Code、Codex）也能用。
+## 核心特性
 
-现在让 AI 用浏览器，往往要做取舍：用浏览器插件，它干活时会占住你的浏览器；用内置或云端的浏览器，
-哪个网站都没登录；用 AI 浏览器，又常常不适合天天用。Kaze 想两头都做好：对你是一个真正的浏览器，
-对 agent 是一个不会挡你路的工作区。
-
-## 它能帮你做什么
-
-Kaze 的 agent 用的就是你自己浏览器里的登录状态，所以平时要你一页页点的事，交给它一句话就行。下面每一句都可以直接复制去试。
-
-**替你发内容**（发出去之前，它会把要发的内容摆给你确认）
-
-| 想做的事 | 对 agent 说 |
+| 特性 | 说明 |
 |---|---|
-| 发小红书 | `把桌面上这 6 张图配一段 300 字的文案，发成小红书笔记，标题你来起` |
-| 发前防限流自检 | `按「小红书防限流自检」把这篇草稿过一遍，有问题直接改好` |
-| 发推 | `把这篇博客的要点写成一条 thread，发到我的 X 上` |
-| 发抖音 | `把下载文件夹里最新的视频发到抖音，配上标题和三个话题` |
-| 一稿多发 | `这段话分别改成小红书、微博和 X 的风格，三个平台都发一遍` |
+| **人机共享真实标签页** | AI 在以任务命名的后台标签组中执行网页操作，不打断你正在浏览的标签页；随时按 `⌘.` / `Ctrl+.` 即可亲手接管，完成后一键交还。 |
+| **高风险操作前必先确认** | 涉及支付、发布、删除或执行敏感动作前，页面底部会弹出明确的操作确认卡片，未经允许绝不越权执行。 |
+| **内置 `daban-mcp` 桥接服务** | 通过本地 MCP 启动器（`~/.config/daban-browser/bin/daban-mcp`）向 Claude Code、Codex、Kimi、Pi 等外部 Agent 开放已登录标签页与网页会话。 |
+| **纯正搭班品牌视觉体系** | 全面适配搭班官方设计规范（`Paper #F2EAD5`、`Paper 2 #EAE0C6`、`Sage Ink #3D4A36`、`Amber #C97B43`、`Ink #2A2620`）与四圆点品牌标识，首次启动自动跳过初始化向导直达浏览器起始页。 |
+| **云工作站桌面开箱即用** | 在 Ubuntu 24.04 + XFCE4 云机安装时，自动将「搭班浏览器」固定至底部 Dock，并同步应用 `#F2EAD5` 搭班主题云机桌面壁纸。 |
+| **可复用的网页技能市场** | 支持 [Agent Skills](https://agentskills.io) 标准格式（见 [`skills/`](skills)），可将常用网页流程（账单/订单导出、发稿前限流自检、网页转 Markdown 等）沉淀为一句指令。 |
 
-**把你自己的数据拿回来**
+## 快速构建与安装（Ubuntu 24.04 云机）
 
-| 想做的事 | 对 agent 说 |
-|---|---|
-| 支付宝全部账单 | `把我支付宝的全部账单导出成表格，再按月算一下花在哪儿了` |
-| 京东全部订单 | `把我京东从注册到现在的所有订单导出成 CSV` |
-| 淘宝订单 | `把我今年在淘宝买的东西整理成一张表，按类目汇总金额` |
-| 一年花销总结 | `把支付宝、京东、淘宝今年的花销合在一起，做一份年度消费总结` |
+在 Ubuntu 24.04（`amd64`，X11 / XFCE4 桌面）上构建并安装 `daban-browser`：
 
-**每天的杂事**
-
-| 想做的事 | 对 agent 说 |
-|---|---|
-| 比价 | `这款耳机在京东、淘宝、拼多多分别多少钱，算上券和运费` |
-| 定时整理 | `每天早上 8 点把 Hacker News 和 AI 相关的帖子整理成一份清单` |
-| 存网页 | `把这个页面存成 Markdown` |
-
-这些事做过一次，就可以存成 Skill，下次一句话就能再来一遍。[Skill 市场](skills)里已经有现成的：
-[小红书防限流自检](skills/xiaohongshu-limit-check/SKILL.md)、
-[导出京东消费记录](skills/export-jd-orders/SKILL.md)、
-[导出支付宝全部账单](skills/export-alipay-bills/SKILL.md)，在 Kaze 的 Skills › 市场 里一键添加。
-
-## 快速上手
-
-**1. 安装。** 在 [Releases](https://github.com/jackwener/Kaze/releases/latest) 下载：
-- **Mac**：Apple 芯片用 `Kaze-<版本>-arm64.dmg`，Intel 用 `Kaze-<版本>.dmg`，把 Kaze 拖进“应用程序”。支持 macOS 13 及以上。
-- **Windows**：`Kaze-<版本>-win-x64.exe`，ARM 电脑用 `-win-arm64.exe`；只为当前用户安装，不需要管理员权限。支持 Windows 10 和 11。安装包暂未签名，第一次运行时 SmartScreen 会拦一下：点“更多信息 › 仍要运行”。
-
-免费，不用注册账号，会自动更新。
-
-**2. 搬过来。** 第一次打开时，Kaze 会问你要不要从 Chrome、Arc、Edge、Brave 或 Safari 搬来标签页、
-登录信息、书签、历史记录和扩展。选“要”，你登录过的网站在 Kaze 里照样是登录状态，agent 也一样。
-
-**3. 选模型。** 用 ChatGPT 登录、填自己的 API key，或者接任何兼容 OpenAI 的接口（设置 › Agent）。
-
-**4. 提要求。** 按 ⌘E 打开 agent，试试：
-
-```
-帮我找周五从伦敦到里斯本、120 欧以内的机票
+```sh
+python3 linux/build.py
+apt-get -s install --no-install-recommends ./daban-browser_0.45.0-7_amd64.deb
+sudo apt-get install --no-remove --no-install-recommends ./daban-browser_0.45.0-7_amd64.deb
 ```
 
-它会把需要的网页放进一个以任务命名的标签组里，你照常浏览。按 ⌘. 可以接手；做完后一键关掉它开的
-标签页。
+安装完成后可点击云机底部 Dock 的 **搭班浏览器** 图标启动，或在桌面终端执行：
 
-**5. 让你的其他 agent 也用上。** Kaze 会找到你 Mac 上的 Claude Code、Codex、Cursor、
-Claude Desktop、Gemini CLI 和 DeepSeek Harness，通过它的 MCP 服务一次接好。比如在 Claude Code 里：
-
-```
-读一下我在 Kaze 里开着的航班，把最便宜的加进 plan.md
+```sh
+daban-browser
 ```
 
-在“设置 › 外部 Agent”里可以断开任何一个，断开后不会再自动连上。
+- **程序安装目录**：`/opt/daban-browser`（命令行入口 `/usr/bin/daban-browser`）
+- **桌面启动器**：`/usr/share/applications/daban-browser.desktop`
+- **用户数据目录**：默认 `$XDG_CONFIG_HOME/daban-browser` 或 `~/.config/daban-browser`（可通过环境变量 `DABAN_USER_DATA` 指定）
+- **MCP 桥接入口**：`~/.config/daban-browser/bin/daban-mcp`
 
-## 自定义 Agent 接口
+离线缓存构建、AppArmor 沙箱配置与自动化 X11 / MCP 弹窗冒烟测试说明详见 [`linux/README.md`](linux/README.md)。
 
-Kaze 内置的 Agent 可以使用自定义的 OpenAI 兼容接口。打开“设置 › Agent › 添加自定义端点…”即可配置。
+## 接入 AI 员工与模型网关
 
-以本地 Magpie 这类网关为例：
+### 1. 接入外部 Agent（Codex / Claude Code / Kimi / Pi / Cursor）
 
-1. 启动网关，确认它支持 OpenAI Chat Completions 的流式输出和工具调用（function calling）。Kaze 请求 `{base}/chat/completions`，不使用 Responses API。
-2. 填写**名称**和网关的 OpenAI 兼容基础地址（**Base URL**）。如果服务在 3425 端口提供 `/v1/...`，填写 `http://127.0.0.1:3425/v1`。
-3. 网关不要求密钥时，**API 密钥**留空；否则填入对应密钥。
-4. **模型**留空时，Kaze 会从 `{base}/models` 自动获取聊天模型，也可以手动填写模型 ID。
-5. 选择支持工具调用的模型，再发送一个简单的浏览器任务。
+打开浏览器 **设置 › 外部 Agent**，可对本机已识别的客户端一键连接，或复制生成的 `daban-mcp` MCP 配置接入云机 Daemon 与其他 MCP 客户端。连接后可直接让 AI 读取或操作当前已登录页面：
 
-要让外部 Agent 操作 Kaze 里已登录的标签页，打开“设置 › 外部 Agent”。支持的客户端可一键**连接**，其他 MCP 客户端可复制 **MCP 配置**进行配置。Magpie 提供模型服务；使用 Magpie 的 Agent 通过这条外部 Agent 路径连接 Kaze。
+```text
+读取我在搭班浏览器里打开的页面，把关键价格整理进 plan.md
+```
 
-## 亮点
+### 2. 配置内置 Agent 的自定义 OpenAI 兼容端点
 
-| | |
+搭班浏览器侧边栏内置 Agent 支持接入任意兼容 OpenAI Chat Completions（含流式输出与 function calling）的模型网关：
+
+1. 打开 **设置 › Agent › 添加自定义端点…**。
+2. 填写网关**名称**与 **Base URL**（例如企业网关或本地 `http://127.0.0.1:3425/v1`）。
+3. 填入 **API 密钥**（本地免鉴权网关可留空），选择支持工具调用的模型即可开始执行浏览器任务。
+
+## 仓库目录结构
+
+| 目录 / 文件 | 说明 |
 |---|---|
-| **用它自己的标签页，不动你的** | agent 在后台标签页里干活，放在以任务命名的标签组里，你的标签页原样不动。每个标签都显示状态：在做、需要你、做完了、你在操作。 |
-| **动手之前先问** | 付款、发送、删除或运行任何东西之前，都会弹出卡片写明具体要做什么，你同意了才做。 |
-| **你的模型，你的 Mac** | 用你选的模型。活动、历史记录和设置都留在你的 Mac 上。 |
-| **会记住网站怎么用** | agent 在某个网站上摸索出来的东西，会存成这个网站的技能，下次自动带上。在“技能”页里可以查看、修改、删除。 |
-| **同时做几件事** | 子 agent 把大任务拆开并行做；定时任务可以每天早上 8 点或周五跑一次；“活动”记得你读过什么，问“上周那篇电车的文章”就能找到。 |
-| **首先是个好浏览器** | 会自己整理的标签页、闲置标签自动休眠、⌘K 面板、⌥E 双语对照翻译、内置广告拦截、Chrome 扩展、每个窗口一种颜色，英文和简体中文。 |
+| [`linux/`](linux) | Ubuntu 24.04 `.deb` 构建脚本（`build.py`）、ASAR 品牌定制与原生弹窗补丁（`patch_daban.py`、`patch_dialogs.py`）、XFCE4 Dock 固定与桌面壁纸脚本及冒烟测试 |
+| [`skills/`](skills) | 浏览器技能市场源码（`SKILL.md` 格式，通过 `node scripts/skills-index.mjs` 生成索引） |
+| [`Website/`](Website) | 产品展示静态站点与技能市场静态索引（`wrangler.jsonc`） |
+| [`.github/workflows/linux.yml`](.github/workflows/linux.yml) | Ubuntu 24.04 自动构建、桌面入口校验与 Xvfb / BrowserMCP 原生对话框回归测试流水线 |
 
-## 这个仓库里有什么
+搭班浏览器的底层网页自动化协议基于开源项目 [BrowserMCP](https://github.com/jackwener/BrowserMCP)（Apache-2.0）。
 
-| | |
-|---|---|
-| [Releases](https://github.com/jackwener/Kaze/releases) | Kaze 的安装包和更新说明 |
-| [`skills/`](skills) | Skill 市场：Kaze 里 Skills › 市场 列出的 Skill，Agent Skills 格式；欢迎提 PR 上架 |
-| [`Website/`](Website) | 主页 [kaze.build](https://kaze.build)（纯静态文件，用 `npx wrangler deploy` 发布） |
+## 反馈与问题排查
 
-Kaze 的浏览器能力来自 [BrowserMCP](https://github.com/jackwener/BrowserMCP)（Apache-2.0）：一个开源
-的 MCP 服务，用来操作已登录的浏览器，带 JavaScript 工作区和可复用的网站适配器。Kaze 借给其他 agent
-用的就是它，它也可以单独配合 Chrome 使用。
-
-## 反馈
-
-问题和建议请提到 [Issues](https://github.com/jackwener/Kaze/issues)，附上 Kaze 的版本
-（Kaze › 关于 Kaze）和你的 Mac 是什么芯片。
+问题反馈与需求建议请提交至 [intovibe-ai/daban-browser/issues](https://github.com/intovibe-ai/daban-browser/issues)，并附上当前 `daban-browser` 版本号（`Daban › 关于 Daban`）。
