@@ -1,0 +1,51 @@
+name: Release Linux Debian package
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v0.45.0-11)'
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  release-ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build Debian package
+        run: |
+          python3 linux/build.py
+          sha256sum daban-browser_*_amd64.deb | tee SHA256SUMS
+      - name: Smoke test Debian package on ephemeral Ubuntu 24.04
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool x11-utils desktop-file-utils dbus-x11 ./daban-browser_*_amd64.deb
+          desktop-file-validate /usr/share/applications/daban-browser.desktop
+          ldd /opt/daban-browser/daban-browser
+          dbus-run-session -- xvfb-run -a python3 linux/smoke.py
+          dbus-run-session -- xvfb-run -a python3 linux/dialog_smoke.py
+          sudo apt-get purge -y daban-browser
+          test ! -e /opt/daban-browser/daban-browser
+      - name: Publish Debian package to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          DEB_FILE="$(ls -1 daban-browser_*_amd64.deb)"
+          NOTES="$(printf 'Daban Browser Ubuntu 24.04 amd64 package (`%s`).\n\n### SHA-256\n```\n%s\n```\n' "$DEB_FILE" "$(cat SHA256SUMS)")"
+          if gh release view "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$DEB_FILE" SHA256SUMS --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit "$RELEASE_TAG" --notes "$NOTES" --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "$RELEASE_TAG" "$DEB_FILE" SHA256SUMS \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "Daban Browser ${RELEASE_TAG}" \
+              --notes "$NOTES"
+          fi

@@ -4,13 +4,17 @@ if [ "$1" = configure ]; then
     if command -v aa-enabled >/dev/null && aa-enabled -q; then
         apparmor_parser -r /etc/apparmor.d/daban-browser
     fi
-    if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -d /usr/share/icons/hicolor ]; then
-        gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
-    fi
-    if command -v python3 >/dev/null 2>&1 && [ -f /opt/daban-browser/pin-dock.py ]; then
-        python3 /opt/daban-browser/pin-dock.py --action pin || true
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        for dir in /usr/share/icons/hicolor /usr/share/icons/Daban; do
+            if [ -d "$dir" ]; then
+                gtk-update-icon-cache -f -t "$dir" >/dev/null 2>&1 || true
+            fi
+        done
     fi
     if command -v python3 >/dev/null 2>&1 && [ -f /opt/daban-browser/setup-desktop.py ]; then
-        python3 /opt/daban-browser/setup-desktop.py --action apply || true
+        python3 -B /opt/daban-browser/setup-desktop.py --action apply || true
+    fi
+    if command -v python3 >/dev/null 2>&1 && [ -f /opt/daban-browser/pin-dock.py ]; then
+        python3 -B /opt/daban-browser/pin-dock.py --action pin || true
     fi
 fi

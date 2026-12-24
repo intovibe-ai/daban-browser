@@ -7,6 +7,8 @@ if [ "$1" = remove ]; then
         fi
     fi
     if command -v python3 >/dev/null 2>&1 && [ -f /opt/daban-browser/pin-dock.py ]; then
-        python3 /opt/daban-browser/pin-dock.py --action unpin || true
+        python3 -B /opt/daban-browser/pin-dock.py --action unpin || true
     fi
+    rm -f /usr/share/icons/Daban/icon-theme.cache 2>/dev/null || true
+    rm -rf /opt/daban-browser/__pycache__ 2>/dev/null || true
 fi

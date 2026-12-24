@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import stat
@@ -10,12 +11,13 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
+from daban_desktop_theme import stage_icon_theme
 from patch_daban import patch_daban
 from patch_dialogs import patch_dialogs
 
 HERE = Path(__file__).resolve().parent
 BASE_VERSION = "0.45.0"
-VERSION = f"{BASE_VERSION}-7"
+VERSION = f"{BASE_VERSION}-11"
 ELECTRON = "45.6.0"
 UPSTREAM_APP_ZIP = f"Kaze-{BASE_VERSION}-mac.zip"
 ELECTRON_ZIP = f"electron-v{ELECTRON}-linux-x64.zip"
@@ -103,6 +105,7 @@ def stage(root, app_archive, electron):
         ("assets/daban-desktop-wallpaper.png", "usr/share/backgrounds/intovibe/daban-desktop-wallpaper.png", 0o644),
         ("pin_dock.py", "opt/daban-browser/pin-dock.py", 0o755),
         ("setup_desktop.py", "opt/daban-browser/setup-desktop.py", 0o755),
+        ("daban_desktop_theme.py", "opt/daban-browser/daban_desktop_theme.py", 0o644),
         ("apparmor", "etc/apparmor.d/daban-browser", 0o644),
         ("postinst", "DEBIAN/postinst", 0o755),
         ("prerm", "DEBIAN/prerm", 0o755),
@@ -111,19 +114,29 @@ def stage(root, app_archive, electron):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / source, dest)
         dest.chmod(mode)
+    stage_icon_theme(root / "usr/share/icons/Daban")
+    # Compatibility symlinks for legacy kaze-linux callers & intovibe-daemon kaze-mcp checks
+    (root / "opt/kaze-linux").mkdir(parents=True, exist_ok=True)
+    os.symlink("daban-browser", root / "usr/bin/kaze-linux")
+    os.symlink("../daban-browser/daban-browser", root / "opt/kaze-linux/kaze")
+    os.symlink("../daban-browser/pin-dock.py", root / "opt/kaze-linux/pin-dock.py")
+    os.symlink("../daban-browser/setup-desktop.py", root / "opt/kaze-linux/setup-desktop.py")
     (root / "DEBIAN/control").write_text(f"""Package: daban-browser
 Version: {VERSION}
 Architecture: amd64
 Section: web
 Priority: optional
 Maintainer: Intovibe <noreply@intovibe.ai>
+Replaces: kaze-linux
+Conflicts: kaze-linux
+Provides: kaze-linux
 Depends: libasound2t64, libatk-bridge2.0-0t64, libatspi2.0-0t64, libc6, libcairo2, libcups2t64, libdbus-1-3, libdrm2, libgbm1, libgtk-3-0t64, libnotify4, libnss3, libsecret-1-0, libxss1, libxtst6, libxkbcommon0, libxrandr2, xdg-utils
 Description: Daban Browser for Ubuntu 24.04
  Intovibe Daban desktop browser runtime powered by Electron {ELECTRON}.
 """)
     # Package directories must be traversable even with a private build umask.
     for path in [root, *root.rglob("*")]:
-        if path.is_dir():
+        if path.is_dir() and not path.is_symlink():
             path.chmod(0o755)
     (root / "DEBIAN/control").chmod(0o644)
 
