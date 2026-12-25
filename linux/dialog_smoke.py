@@ -203,8 +203,13 @@ def run(home, url):
                     print("Daban MCP bridge survived browser exit and auto-relaunched on open_tab.")
                 finally:
                     bridge.stdin.close()
-                    subprocess.run(["pkill", "-TERM", "-f", "^/opt/daban-browser/daban-browser($| )"],
+                    subprocess.run(["pkill", "-TERM", "-f", "^/opt/daban-browser/daban-browser"],
                                    check=False)
+                    for _ in range(80):
+                        if subprocess.run(["pgrep", "-f", "^/opt/daban-browser/daban-browser"],
+                                          stdout=subprocess.DEVNULL).returncode != 0:
+                            break
+                        time.sleep(0.1)
         finally:
             if browser.poll() is None:
                 browser.terminate()
