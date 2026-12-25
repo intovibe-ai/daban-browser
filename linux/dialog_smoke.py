@@ -185,11 +185,29 @@ def run(home, url):
             with subprocess.Popen([launcher], env=env, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True) as bridge:
                 try:
-                    exercise(Bridge(bridge), url, browser.pid)
+                    mcp = Bridge(bridge)
+                    exercise(mcp, url, browser.pid)
+                    # Verify long-lived MCP stdio bridge survives browser exit and reconnects / relaunches on demand.
+                    ready.clear()
+                    browser.terminate()
+                    browser.wait(timeout=20)
+                    time.sleep(0.4)
+                    if bridge.poll() is not None:
+                        raise AssertionError(f"daban-mcp exited ({bridge.returncode}) when browser closed")
+                    if mcp.rpc("ping") != {}:
+                        raise AssertionError("daban-mcp failed offline ping after browser closed")
+                    reopened = mcp.call("open_tab", url=url)
+                    if not ready.wait(30):
+                        raise TimeoutError("Page did not reload in auto-relaunched Daban Browser")
+                    mcp.call("close_tab", tabId=reopened["tabId"])
+                    print("Daban MCP bridge survived browser exit and auto-relaunched on open_tab.")
                 finally:
                     bridge.stdin.close()
+                    subprocess.run(["pkill", "-TERM", "-f", "^/opt/daban-browser/daban-browser($| )"],
+                                   check=False)
         finally:
-            browser.terminate()
+            if browser.poll() is None:
+                browser.terminate()
 
 
 if __name__ == "__main__":

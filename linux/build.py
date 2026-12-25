@@ -17,7 +17,7 @@ from patch_dialogs import patch_dialogs
 
 HERE = Path(__file__).resolve().parent
 BASE_VERSION = "0.45.0"
-VERSION = f"{BASE_VERSION}-11"
+VERSION = f"{BASE_VERSION}-12"
 ELECTRON = "45.6.0"
 UPSTREAM_APP_ZIP = f"Kaze-{BASE_VERSION}-mac.zip"
 ELECTRON_ZIP = f"electron-v{ELECTRON}-linux-x64.zip"

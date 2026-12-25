@@ -389,7 +389,238 @@ def patch_mcp_config(source: str) -> str:
         'function launcherPath(userData, platform = process.platform, name = "daban-mcp")',
         "mcp-config launcherPath default name",
     )
-    return rebrand_to_daban(source)
+    source = rebrand_to_daban(source)
+    old_bridge_tail = """let socket = null
+let probing = true
+let starting = false
+let answeredInit = null
+let initialized = false
+const early = []
+const queue = []
+
+function fromClient(line) {
+  if (probing) return void early.push(line)
+  if (socket) return void socket.write(line + '\\\\n')
+  const msg = parse(line)
+  const method = msg?.method
+  const request = msg && msg.id !== undefined && typeof method === 'string'
+  if (method === 'initialize' && saved.initialize) {
+    answeredInit = msg
+    const version = msg.params?.protocolVersion ?? saved.initialize.protocolVersion
+    return send({ jsonrpc: '2.0', id: msg.id, result: { ...saved.initialize, protocolVersion: version } })
+  }
+  if (method === 'notifications/initialized' && answeredInit) return void (initialized = true)
+  if (method === 'ping' && request) return send({ jsonrpc: '2.0', id: msg.id, result: {} })
+  const first = request && !msg.params?.cursor
+  if (first && SAVED.has(method) && saved[method]) return send({ jsonrpc: '2.0', id: msg.id, result: saved[method] })
+  if (first && answeredInit && Object.hasOwn(EMPTY, method)) return send({ jsonrpc: '2.0', id: msg.id, result: EMPTY[method] })
+  // What Daban is needed for: work the agent asks of it, or the handshake and tool list it has
+  // no answer for yet. Anything else isn't a reason to open Daban.
+  const needed = request && (OPENS.has(method) || method === 'initialize' || method === 'tools/list')
+  if (request && !needed && !starting)
+    return send({ jsonrpc: '2.0', id: msg.id, error: { code: -32603, message: 'Daban is not running' } })
+  // Nothing to cancel before Daban has anything.
+  if (!request && !starting) return
+  queue.push(line)
+  if (needed) start(method)
+}
+
+function connected(s) {
+  socket = s
+  lines(s, (line) => {
+    if (parse(line)?.id === REPLAY) return
+    process.stdout.write(line + '\\\\n')
+  })
+  s.on('close', () => process.exit(0))
+  s.on('error', () => process.exit(0))
+  if (answeredInit) {
+    s.write(JSON.stringify({ ...answeredInit, id: REPLAY }) + '\\\\n')
+    if (initialized) s.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\\\\n')
+    // The tools listed came from another version of Daban: the client asks again (MCP's list_changed).
+    if (stale && initialized) send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })
+  }
+  for (const line of queue.splice(0)) s.write(line + '\\\\n')
+}
+
+function start(reason) {
+  if (starting) return
+  starting = true
+  const ARGS = [${JSON.stringify(OPENED_FOR_SWITCH)} + reason]
+  let tries = 0
+  let opened = false
+  const attempt = () => {
+    const s = connect(SOCKET)
+    s.once('connect', () => connected(s))
+    s.once('error', () => {
+      if (!opened && APP) {
+        opened = true
+        ${startAppLine(platform)}
+      }
+      if (++tries > 150) {
+        process.stderr.write('Daban is not running.\\\\n')
+        process.exit(1)
+      }
+      setTimeout(attempt, 200)
+    })
+  }
+  attempt()
+}
+
+${windows ? RECORD_AGENT_WIN32 : ""}process.stdin.setEncoding('utf8')
+lines(process.stdin, (line) => fromClient(tag(line)))
+process.stdin.on('end', () => (socket ? socket.end() : process.exit(0)))
+// Daban running already: straight through. Not running: wait for a request it's needed for.
+const probe = connect(SOCKET)
+probe.once('connect', () => {
+  probing = false
+  starting = true
+  queue.push(...early.splice(0))
+  connected(probe)
+})
+probe.once('error', () => {
+  probing = false
+  for (const line of early.splice(0)) fromClient(line)
+})"""
+    new_bridge_tail = """let socket = null
+let probing = true
+let starting = false
+let answeredInit = null
+let initialized = false
+let stdinEnded = false
+const early = []
+const queue = []
+const inflight = new Set()
+
+function refreshSaved() {
+  try {
+    const c = JSON.parse(readFileSync(CACHE, 'utf8'))
+    if (c.results) {
+      saved = c.results
+      stale = c.version !== VERSION
+    }
+  } catch {}
+}
+
+function sendToSocket(s, line) {
+  const msg = parse(line)
+  const method = msg?.method
+  const request = msg && msg.id !== undefined && typeof method === 'string'
+  if (request && msg.id !== REPLAY) inflight.add(msg.id)
+  s.write(line + '\\\\n')
+  if (method === 'initialize' && request) answeredInit = msg
+  if (method === 'notifications/initialized') initialized = true
+}
+
+function dropSocket(s, reason) {
+  if (socket !== s) return
+  socket = null
+  starting = false
+  refreshSaved()
+  for (const id of inflight) {
+    send({ jsonrpc: '2.0', id, error: { code: -32603, message: reason } })
+  }
+  inflight.clear()
+  if (stdinEnded) process.exit(0)
+}
+
+function fromClient(line) {
+  if (probing) return void early.push(line)
+  if (socket) return void sendToSocket(socket, line)
+  const msg = parse(line)
+  const method = msg?.method
+  const request = msg && msg.id !== undefined && typeof method === 'string'
+  if (method === 'initialize' && saved.initialize) {
+    answeredInit = msg
+    const version = msg.params?.protocolVersion ?? saved.initialize.protocolVersion
+    return send({ jsonrpc: '2.0', id: msg.id, result: { ...saved.initialize, protocolVersion: version } })
+  }
+  if (method === 'notifications/initialized' && answeredInit) return void (initialized = true)
+  if (method === 'ping' && request) return send({ jsonrpc: '2.0', id: msg.id, result: {} })
+  const first = request && !msg.params?.cursor
+  if (first && SAVED.has(method) && saved[method]) return send({ jsonrpc: '2.0', id: msg.id, result: saved[method] })
+  if (first && answeredInit && Object.hasOwn(EMPTY, method)) return send({ jsonrpc: '2.0', id: msg.id, result: EMPTY[method] })
+  // What Daban is needed for: work the agent asks of it, or the handshake and tool list it has
+  // no answer for yet. Anything else isn't a reason to open Daban.
+  const needed = request && (OPENS.has(method) || method === 'initialize' || method === 'tools/list')
+  if (request && !needed && !starting)
+    return send({ jsonrpc: '2.0', id: msg.id, error: { code: -32603, message: 'Daban is not running' } })
+  // Nothing to cancel before Daban has anything.
+  if (!request && !starting) return
+  queue.push(line)
+  if (needed) start(method)
+}
+
+function connected(s) {
+  socket = s
+  lines(s, (line) => {
+    const msg = parse(line)
+    if (msg && !msg.method && Object.hasOwn(msg, 'id')) {
+      if (msg.id === REPLAY) return
+      inflight.delete(msg.id)
+    }
+    process.stdout.write(line + '\\\\n')
+  })
+  s.on('close', () => dropSocket(s, 'Daban browser closed while handling request'))
+  s.on('error', () => dropSocket(s, 'Daban browser connection lost'))
+  if (answeredInit) {
+    s.write(JSON.stringify({ ...answeredInit, id: REPLAY }) + '\\\\n')
+    if (initialized) s.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\\\\n')
+    // The tools listed came from another version of Daban: the client asks again (MCP's list_changed).
+    if (stale && initialized) send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })
+  }
+  for (const line of queue.splice(0)) sendToSocket(s, line)
+}
+
+function start(reason) {
+  if (starting) return
+  starting = true
+  const ARGS = [${JSON.stringify(OPENED_FOR_SWITCH)} + reason]
+  let tries = 0
+  let opened = false
+  const attempt = () => {
+    const s = connect(SOCKET)
+    s.once('connect', () => connected(s))
+    s.once('error', () => {
+      if (!opened && APP) {
+        opened = true
+        ${startAppLine(platform)}
+      }
+      if (++tries > 150) {
+        starting = false
+        for (const line of queue.splice(0)) {
+          const msg = parse(line)
+          if (msg && msg.id !== undefined && typeof msg.method === 'string') {
+            send({ jsonrpc: '2.0', id: msg.id, error: { code: -32603, message: 'Daban is not running' } })
+          }
+        }
+        return
+      }
+      setTimeout(attempt, 200)
+    })
+  }
+  attempt()
+}
+
+${windows ? RECORD_AGENT_WIN32 : ""}process.stdin.setEncoding('utf8')
+lines(process.stdin, (line) => fromClient(tag(line)))
+process.stdin.on('end', () => {
+  stdinEnded = true
+  if (socket) socket.end()
+  else process.exit(0)
+})
+// Daban running already: straight through. Not running: wait for a request it's needed for.
+const probe = connect(SOCKET)
+probe.once('connect', () => {
+  probing = false
+  starting = true
+  connected(probe)
+  for (const line of early.splice(0)) fromClient(line)
+})
+probe.once('error', () => {
+  probing = false
+  for (const line of early.splice(0)) fromClient(line)
+})"""
+    return replace_once(source, old_bridge_tail, new_bridge_tail, "mcp-config bridge reconnect")
 
 
 def patch_main_index(source: str) -> str:
